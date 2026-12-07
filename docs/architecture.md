@@ -72,3 +72,21 @@ Losing a cell removes 512 slots and leaves 3,584. Keep recoverable task state in
 ### Measuring sustained throughput
 
 Replay the same labeled case mix at 1× and 100× arrivals. Report hardware, duration, arrivals, correctly completed cases/hour, incorrect actions that passed, queue depth, p95 completion latency, reviewer minutes and fully loaded cost per correct completion. Include failed and retried work in cost. Record simulated inference and review times separately. Exercise a bulk import, mid-case revocation, overnight approval and lost acknowledgement. Publish observed results and the first saturated resource before making a capacity claim. The table above is an estimate; the distributed benchmark is future work.
+
+## Single-host receipt benchmark
+
+Each trial processed 4,096 distinct synthetic cases on one AMD Ryzen 3 5300U host (8 logical CPUs). Worker limits ranged from 1 to 128. The proposed eight-cell fleet has 4,096 concurrent slots; this run measures a batch of 4,096 cases and does not establish that concurrency.
+
+Three trials per setting, alternating sweep direction. Each column reports the median of its three trial statistics. The harness calls the real permission-filtered proposal and mock review operations with an immediate synthetic reviewer, checks the specialist route and one receipt, then inserts one uniquely keyed row per case into a fresh SQLite WAL database (FULL synchronization). A shared writer lock spans insert and commit. The control skips the ledger and its lock. Throughput includes task submission and draining. Worker p95 starts when a worker picks up the case and excludes executor backlog. No HTTP, LLM inference, external connector, human wait or distributed cells are in the timed path. Filesystem and synchronization settings affect reproduction.
+
+| Worker limit | Receipt mode | Cases/s | Worker p95 (ms) | Mean writer wait (ms) | Mean write/commit (ms) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Durable | 352.8 | 3.105 | 0.001 | 2.728 |
+| 8 | Durable | 341.7 | 42.93 | 20.485 | 2.801 |
+| 32 | Durable | 350.8 | 176.759 | 88.039 | 2.742 |
+| 128 | Durable | 342.0 | 725.951 | 365.18 | 2.803 |
+| 32 | No ledger | 34775.2 | 0.016 | 0.0 | 0.0 |
+
+At 32 workers, a single durable SQLite receipt writer sustained 350.8 verified cases/s. Removing receipt persistence in the diagnostic control raised throughput to 34,775.2 cases/s (99.1×). At 128 workers, mean time waiting for the writer was 365.18 ms versus 2.80 ms inside the write and commit. The serialized receipt path limited this workload. The control gives up durability and serves only to isolate its cost. Next, compare group commits under an identical crash-recovery requirement before increasing worker count. A distributed validation also needs model quotas, external connector latency, tenant skew and failover.
+
+Run `python benchmark.py` from the repo root to emit JSON. [Recorded trials](benchmark-results.json)

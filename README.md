@@ -22,9 +22,25 @@ Open the [workflow review desk](https://manishklach.github.io/Software-Factory-A
 
 For the server option install `python -m pip install "openai>=2,<3"`, configure `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment, and run `python web_demo.py`. Select **Server LLM (OpenAI)** when asking. Requests may incur provider charges. Offline mode keeps the original standard-library setup.
 
-Tenant, group and read grants filter the tiny corpus before a model receives it. Both LLM paths validate the returned source ID and exact supporting sentence against permitted excerpts. Inspect that quote to judge whether it supports the generated interpretation. Answers are transient. Pages simulates identity through public fixture screens; the Python desk selects evidence server-side and shares one local presenter session. The token detects stale views. The 4,096-slot architecture is an unbenchmarked target.
+Tenant, group and read grants filter the tiny corpus before a model receives it. Both LLM paths validate the returned source ID and exact supporting sentence against permitted excerpts. Inspect that quote to judge whether it supports the generated interpretation. Answers are transient. Pages simulates identity through public fixture screens; the Python desk selects evidence server-side and shares one local presenter session. The token detects stale views. The 4,096-slot fleet remains a distributed design target. Single-host measurements appear below.
 
 **Try mid-session revocation.** Propose routing, switch to North reviewer, then select **Simulate reviewer access revocation**. The citation and history disappear and the current reviewer loses approval access. Restart the demo to restore fixture grants. Pending local proposals expire after 15 minutes, including time spent offline. Older pending proposals without a deadline require a fresh proposal. Hosted Pages serves static walkthroughs; the Python tests exercise wall-clock expiry and authorized receipt recovery.
+
+## Measured throughput and projected fleet capacity
+
+Each trial processed 4,096 distinct synthetic cases on one AMD Ryzen 3 5300U host (8 logical CPUs). Worker limits ranged from 1 to 128. The proposed eight-cell fleet has 4,096 concurrent slots; this run measures a batch of 4,096 cases and does not establish that concurrency.
+
+| Worker limit | Receipt mode | Cases/s | Worker p95 (ms) | Mean writer wait (ms) | Mean write/commit (ms) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Durable | 352.8 | 3.105 | 0.001 | 2.728 |
+| 8 | Durable | 341.7 | 42.93 | 20.485 | 2.801 |
+| 32 | Durable | 350.8 | 176.759 | 88.039 | 2.742 |
+| 128 | Durable | 342.0 | 725.951 | 365.18 | 2.803 |
+| 32 | No ledger | 34775.2 | 0.016 | 0.0 | 0.0 |
+
+At 32 workers, a single durable SQLite receipt writer sustained 350.8 verified cases/s. Removing receipt persistence in the diagnostic control raised throughput to 34,775.2 cases/s (99.1×). At 128 workers, mean time waiting for the writer was 365.18 ms versus 2.80 ms inside the write and commit. The serialized receipt path limited this workload.
+
+Reproduce from the repo root with `python benchmark.py` (Python standard library). [Method and interpretation](docs/architecture.md#single-host-receipt-benchmark) · [All 15 trial records and environment](docs/benchmark-results.json)
 
 [![Reference fleet architecture with eight cells and 4,096 concurrent agent slots](docs/fleet.png)](https://manishklach.github.io/Software-Factory-AI-Playbook/fleet.html)
 
