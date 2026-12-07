@@ -2,6 +2,73 @@
 
 A reusable build plan for turning an enterprise workflow into a measured AI pilot. Choose the industry, operator, and business outcome during discovery. Start with one decision that recurs often enough to evaluate. Keep the evidence contract, replay method, approval boundary, and handover procedure reusable across projects.
 
+## How the demo works
+
+Run `python web_demo.py` with Python 3.10+ and open the [local review desk](http://127.0.0.1:8000/). Follow case C-17 through the three diagrams below. All identities, documents, timings and costs come from the local demo.
+
+### 1. Which evidence can the agent use?
+
+```mermaid
+flowchart TD
+    UI["Review desk · selected identity"] --> Gate{"May this actor read case C-17?"}
+    Gate -->|Different tenant or missing read grant| Deny["Deny case access"]
+    Gate -->|Authorized| Filter["Filter documents by tenant and group"]
+    Corpus["Fixture corpus · North, South, restricted"] --> Filter
+    Filter --> Rank["Rank permitted passages by query term overlap"]
+    Rank -->|No matching passage| Manual["Withhold recommendation"]
+    Rank -->|North casework match| Cite["Show GUIDE-N v3 and its passage"]
+    Cite --> Propose{"Actor and agent both have proposal scope?"}
+    Propose -->|Yes| Draft["Bind case version, source version and destination"]
+```
+
+Switch to **South operator** to see the first boundary. Switch back to **North operator** and expand the citation to inspect the second. The North-only restricted passage also matches the query, but the operator lacks its group membership. The local implementation uses keyword retrieval and a deterministic extractive answer. [Retrieval code](workflow_demo.py) · [Synthetic source records](demo_fixture.json)
+
+### 2. Who can change the downstream queue?
+
+```mermaid
+sequenceDiagram
+    actor O as North operator
+    participant UI as Review desk
+    actor R as North reviewer
+    participant Q as Mock queue
+    O->>UI: Propose specialist routing for C-17 v1
+    UI-->>O: Hold proposal citing GUIDE-N v3
+    R->>UI: Inspect evidence and destination
+    alt Reviewer rejects
+        UI-->>R: Rejected, intake unchanged, zero writes
+    else Reviewer approves
+        UI->>Q: Submit bound proposal and reviewer identity
+        Q->>Q: Check reviewer grant, independence and current evidence
+        alt Existing receipt for this proposal
+            Q-->>UI: Return original receipt
+        else Fresh proposal and matching case version
+            Q->>Q: Route to specialist and increment case version
+            Q-->>UI: Return ACK-1
+        else Stale evidence or case version
+            Q-->>UI: Block the write
+        end
+    end
+```
+
+The browser’s **Restart demo** control restores the initial case so you can present both decisions. The mock connector retains receipts in memory. For an enterprise implementation, persist the approved revision and operation key before dispatch, then reconcile ambiguous acknowledgements against the system of record. [Approval template](templates/approval.md) · [Integration template](templates/integration.md)
+
+### 3. How does the pilot estimate ROI?
+
+```mermaid
+flowchart TD
+    Volume["600 eligible cases/month × 50% assisted"] --> Assisted["300 assisted cases/month"]
+    Times["Mean touch time · 12 minutes baseline, 8 assisted"] --> Saved["4 minutes saved per assisted case"]
+    Assisted --> Hours["20 hours released/month"]
+    Saved --> Hours
+    Hours --> Capacity["At 40/hour · 800 monthly capacity value"]
+    Spend["Assumed avoided spend · 300/month"] --> Benefit["12-month cash benefit · 3,600"]
+    Costs["1,200 setup + 12 × 100 operating cost"] --> Total["First-year cost · 2,400"]
+    Benefit --> ROI["Cash ROI = (3,600 − 2,400) / 2,400 = 50%"]
+    Total --> ROI
+```
+
+Approval reveals this fixture-based projection. The completed demo action establishes that the workflow ran. To substantiate ROI for a customer, measure assisted and baseline handling time including rework, record actual adoption and costs, and have the financial owner verify avoided spend. Capacity value stays separate from the cash ROI calculation. [Pilot measurement worksheet](templates/roi.md)
+
 ## Build your first portfolio project
 
 Follow the [step-by-step enterprise implementation guide](IMPLEMENTATION.md) for secure RAG, delegated agent permissions, human approvals, system integrations and ROI. Each stage includes a copyable [workflow template](templates/) and an acceptance demonstration.
