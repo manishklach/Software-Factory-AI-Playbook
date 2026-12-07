@@ -87,6 +87,18 @@ Three trials per setting, alternating sweep direction. Each column reports the m
 | 128 | Durable | 342.0 | 725.951 | 365.18 | 2.803 |
 | 32 | No ledger | 34775.2 | 0.016 | 0.0 | 0.0 |
 
-At 32 workers, a single durable SQLite receipt writer sustained 350.8 verified cases/s. Removing receipt persistence in the diagnostic control raised throughput to 34,775.2 cases/s (99.1×). At 128 workers, mean time waiting for the writer was 365.18 ms versus 2.80 ms inside the write and commit. The serialized receipt path limited this workload. The control gives up durability and serves only to isolate its cost. Next, compare group commits under an identical crash-recovery requirement before increasing worker count. A distributed validation also needs model quotas, external connector latency, tenant skew and failover.
+At 32 workers, a single durable SQLite receipt writer sustained 350.8 verified cases/s. Removing receipt persistence in the diagnostic control raised throughput to 34,775.2 cases/s (99.1×). At 128 workers, mean time waiting for the writer was 365.18 ms versus 2.80 ms inside the write and commit. The serialized receipt path limited this workload. The control gives up durability and serves only to isolate its cost. The group-commit comparison below measures that tradeoff. A distributed validation also needs model quotas, external connector latency, tenant skew and failover.
 
 Run `python benchmark.py` from the repo root to emit JSON. [Recorded trials](benchmark-results.json)
+
+## Group commit and acknowledgement recovery
+
+On one host, the current lock-per-case writer delivered **352 cases/s**. A dedicated writer committing 16 receipts at once delivered **4,847 cases/s**. Batches of 64 reached **13,621 cases/s** (38.7× the current writer). The matched dedicated-writer control with one receipt per transaction reached **410 cases/s**. Grouping 64 receipts reduced transactions per 4,096 cases from 4,096 to 64.
+
+Medians of three trials per setting, with 32 producer threads, a fresh SQLite WAL database and FULL synchronization. The batch harness drains a ready backlog through one writer. It measures steady bulk throughput including preparation and drain. Sparse arrivals, time-to-fill, external actions, machine power loss and distributed failover need separate tests. Responses can repeat on retry; uniqueness applies to the logical receipt per case.
+
+The original baseline calls the earlier benchmark unchanged. The dedicated writer receives ordered results from the same proposal and review functions, inserts each group in one transaction, and reads back the stored values to reject conflicting key reuse. Compare its batch sizes to isolate grouping from the change in writer topology. Transaction p95 in the raw file includes conflict verification and commit, and excludes batch formation. The live desk remains a single-case demo.
+
+The parent killed the writer at three boundaries in separate 256-case runs. Before commit, 128 observed acknowledgements and 128 ledger rows survived. After commit but before acknowledgement, 128 acknowledgements and 144 rows survived. Halfway through acknowledging that batch, 136 acknowledgements and 144 rows survived. Replaying all 256 requests after each restart returned the original receipts and left exactly 256 logical receipts each time. The controller observes ACKs over a pipe, waits for a deterministic checkpoint, terminates the process without cleanup, then opens the same file and checks integrity and exact receipt values. A new writer process retries acknowledged, ambiguous and previously unsubmitted cases. The parent remains alive throughout.
+
+[Benchmark source](../batch_benchmark.py) · [Raw trials and recovery counts](batch-results.json)

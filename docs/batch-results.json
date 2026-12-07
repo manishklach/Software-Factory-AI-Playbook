@@ -1,0 +1,165 @@
+{
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cpu": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+  "logical_cpus": 8,
+  "sqlite": "3.45.1",
+  "workers": 32,
+  "trials": [
+    {
+      "writer": "original",
+      "repeat": 1,
+      "workers": 32,
+      "persist": true,
+      "verified_cases": 4096,
+      "ledger_rows": 4096,
+      "elapsed_s": 11.6414,
+      "cases_s": 351.8,
+      "worker_p95_ms": 176.899,
+      "mean_writer_wait_ms": 87.741,
+      "mean_commit_ms": 2.727
+    },
+    {
+      "writer": "queued",
+      "repeat": 1,
+      "batch_size": 1,
+      "verified_cases": 4096,
+      "elapsed_s": 10.693711500000063,
+      "cases_s": 383.02884830958607,
+      "transactions": 4096,
+      "transaction_p95_ms": 3.143999998428626
+    },
+    {
+      "writer": "queued",
+      "repeat": 1,
+      "batch_size": 16,
+      "verified_cases": 4096,
+      "elapsed_s": 0.8875560999986192,
+      "cases_s": 4614.91955269799,
+      "transactions": 256,
+      "transaction_p95_ms": 3.7169999995967373
+    },
+    {
+      "writer": "queued",
+      "repeat": 1,
+      "batch_size": 64,
+      "verified_cases": 4096,
+      "elapsed_s": 0.29871320000165724,
+      "cases_s": 13712.149312374799,
+      "transactions": 64,
+      "transaction_p95_ms": 3.746799997315975
+    },
+    {
+      "writer": "queued",
+      "repeat": 2,
+      "batch_size": 1,
+      "verified_cases": 4096,
+      "elapsed_s": 9.756852000002254,
+      "cases_s": 419.8075362831222,
+      "transactions": 4096,
+      "transaction_p95_ms": 3.0665000012959354
+    },
+    {
+      "writer": "queued",
+      "repeat": 2,
+      "batch_size": 16,
+      "verified_cases": 4096,
+      "elapsed_s": 0.8450585999999021,
+      "cases_s": 4847.001142879884,
+      "transactions": 256,
+      "transaction_p95_ms": 3.0900999990990385
+    },
+    {
+      "writer": "queued",
+      "repeat": 2,
+      "batch_size": 64,
+      "verified_cases": 4096,
+      "elapsed_s": 0.3007074000015564,
+      "cases_s": 13621.214509449386,
+      "transactions": 64,
+      "transaction_p95_ms": 3.515799999149749
+    },
+    {
+      "writer": "original",
+      "repeat": 2,
+      "workers": 32,
+      "persist": true,
+      "verified_cases": 4096,
+      "ledger_rows": 4096,
+      "elapsed_s": 11.6183,
+      "cases_s": 352.5,
+      "worker_p95_ms": 177.024,
+      "mean_writer_wait_ms": 87.594,
+      "mean_commit_ms": 2.725
+    },
+    {
+      "writer": "queued",
+      "repeat": 3,
+      "batch_size": 16,
+      "verified_cases": 4096,
+      "elapsed_s": 0.8355162000007113,
+      "cases_s": 4902.358565874023,
+      "transactions": 256,
+      "transaction_p95_ms": 3.120999997918261
+    },
+    {
+      "writer": "queued",
+      "repeat": 3,
+      "batch_size": 64,
+      "verified_cases": 4096,
+      "elapsed_s": 0.3539536999996926,
+      "cases_s": 11572.134999587677,
+      "transactions": 64,
+      "transaction_p95_ms": 3.5575000001699664
+    },
+    {
+      "writer": "original",
+      "repeat": 3,
+      "workers": 32,
+      "persist": true,
+      "verified_cases": 4096,
+      "ledger_rows": 4096,
+      "elapsed_s": 11.6983,
+      "cases_s": 350.1,
+      "worker_p95_ms": 177.171,
+      "mean_writer_wait_ms": 88.107,
+      "mean_commit_ms": 2.742
+    },
+    {
+      "writer": "queued",
+      "repeat": 3,
+      "batch_size": 1,
+      "verified_cases": 4096,
+      "elapsed_s": 9.994048799999291,
+      "cases_s": 409.84390630554964,
+      "transactions": 4096,
+      "transaction_p95_ms": 3.053700002055848
+    }
+  ],
+  "crashes": [
+    {
+      "kill_point": "before_commit",
+      "observed_acks": 128,
+      "recovered_before_retry": 128,
+      "final_rows": 256,
+      "acknowledged_lost": 0,
+      "duplicate_logical_receipts": 0
+    },
+    {
+      "kill_point": "after_commit",
+      "observed_acks": 128,
+      "recovered_before_retry": 144,
+      "final_rows": 256,
+      "acknowledged_lost": 0,
+      "duplicate_logical_receipts": 0
+    },
+    {
+      "kill_point": "partial_ack",
+      "observed_acks": 136,
+      "recovered_before_retry": 144,
+      "final_rows": 256,
+      "acknowledged_lost": 0,
+      "duplicate_logical_receipts": 0
+    }
+  ]
+}

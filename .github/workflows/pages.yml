@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'build_pages.py'
+      - 'batch_benchmark.py'
+      - 'benchmark.py'
       - 'docs/fleet.html'
       - 'docs/factory.html'
       - 'web_demo.*'

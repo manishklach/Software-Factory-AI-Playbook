@@ -42,6 +42,14 @@ At 32 workers, a single durable SQLite receipt writer sustained 350.8 verified c
 
 Reproduce from the repo root with `python benchmark.py` (Python standard library). [Method and interpretation](docs/architecture.md#single-host-receipt-benchmark) · [All 15 trial records and environment](docs/benchmark-results.json)
 
+### Batched commits and crash recovery
+
+On one host, the current lock-per-case writer delivered **352 cases/s**. A dedicated writer committing 16 receipts at once delivered **4,847 cases/s**. Batches of 64 reached **13,621 cases/s** (38.7× the current writer). The matched dedicated-writer control with one receipt per transaction reached **410 cases/s**. Grouping 64 receipts reduced transactions per 4,096 cases from 4,096 to 64.
+
+The parent killed the writer at three boundaries in separate 256-case runs. Before commit, 128 observed acknowledgements and 128 ledger rows survived. After commit but before acknowledgement, 128 acknowledgements and 144 rows survived. Halfway through acknowledging that batch, 136 acknowledgements and 144 rows survived. Replaying all 256 requests after each restart returned the original receipts and left exactly 256 logical receipts each time.
+
+Reproduce with `python batch_benchmark.py --output results.json`. [Method and limits](docs/architecture.md#group-commit-and-acknowledgement-recovery) · [Raw measurements](docs/batch-results.json)
+
 [![Reference fleet architecture with eight cells and 4,096 concurrent agent slots](docs/fleet.png)](https://manishklach.github.io/Software-Factory-AI-Playbook/fleet.html)
 
 [Explore the fleet layout](https://manishklach.github.io/Software-Factory-AI-Playbook/fleet.html) · [MIT License](LICENSE)
