@@ -4,6 +4,8 @@ A reusable build plan for turning an enterprise workflow into a measured AI pilo
 
 ## Build your first portfolio project
 
+Follow the [step-by-step enterprise implementation guide](IMPLEMENTATION.md) for secure RAG, delegated agent permissions, human approvals, system integrations and ROI. Each stage includes a copyable [workflow template](templates/) and an acceptance demonstration.
+
 | Step | Work to do | Deliverable and exit check |
 | --- | --- | --- |
 | 1. Discover | Watch an operator handle a routine case and a difficult one. Capture the trigger, decision, source records, queue, and downstream owner. Measure touch time separately from waiting. | A one-page charter naming the eligible population, baseline, target, owner, and stop condition. Have an operator confirm it. |
