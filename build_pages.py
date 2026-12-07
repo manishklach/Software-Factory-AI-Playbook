@@ -1,5 +1,6 @@
 """Export reachable synthetic demo screens for GitHub Pages."""
 import json
+import hashlib
 import re
 import shutil
 from copy import deepcopy
@@ -12,6 +13,8 @@ def filename(demo):
     stage = "pending" if demo.proposal else "initial"
     if demo.outcome:
         stage = "approved" if demo.queue.receipts else "rejected"
+    if demo.updated:
+        stage += "-" + hashlib.sha256(json.dumps(demo.history).encode()).hexdigest()[:10]
     if stage == "initial" and demo.user == "North operator":
         return "index.html"
     return f"{stage}-{demo.user.lower().replace(' ', '-')}.html"

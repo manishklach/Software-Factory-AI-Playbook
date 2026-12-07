@@ -8,6 +8,8 @@ A reusable build plan for turning an enterprise workflow into a measured AI pilo
 
 ## How the demo works
 
+Explore the [SME and 100× enterprise reference architectures](docs/architecture.md) for diagrams, staffing assumptions and the benchmark protocol. Follow the [C-17 operations walkthrough](docs/operations.md) to block a stale approval, recover a pending proposal after restart, and inspect its final receipt. The 100× figures are sizing targets.
+
 Run `python web_demo.py` with Python 3.10+ and open the [local review desk](http://127.0.0.1:8000/). Follow case C-17 through the three diagrams below. All identities, documents, timings and costs come from the local demo.
 
 ### 1. Which evidence can the agent use?
@@ -91,7 +93,7 @@ Follow the [step-by-step enterprise implementation guide](IMPLEMENTATION.md) for
 
 ### End-to-end portfolio demo
 
-**Browser walkthrough.** Run `python web_demo.py` and open [the local review desk](http://127.0.0.1:8000/). As North operator, expand the evidence citation and choose **Propose routing**. Switch to South operator to demonstrate tenant isolation, then switch to North reviewer to approve or reject. Approval displays the mock receipt, queue change, write count and projected ROI. Restart the demo to try the other outcome. The local server shares one in-memory presenter session across tabs. Identity switching simulates authentication. Stop with Ctrl+C or select another port with `--port 8001`.
+**Browser walkthrough.** Run `python web_demo.py` and open [the local review desk](http://127.0.0.1:8000/). As North operator, expand the evidence citation and choose **Propose routing**. Switch to South operator to demonstrate tenant isolation, then switch to North reviewer to approve or reject. Approval displays the mock receipt, queue change, write count and projected ROI. Restart the demo to try the other outcome. The local server shares one SQLite-backed presenter session across tabs. Stop and relaunch with the same database to resume. Identity switching simulates authentication. Stop with Ctrl+C or select another port with `--port 8001`.
 
 Run `python workflow_demo.py` with Python 3.10+ and type `approve` or `reject` after inspecting the cited guidance and proposed queue change. For unattended runs use `python workflow_demo.py --decision approve` or `--decision reject`. Each run starts fresh in memory. Run `python -B -m unittest test_workflow_demo` for the access, approval, stale-version and retry checks.
 

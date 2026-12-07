@@ -55,11 +55,11 @@ class MockQueue:
         self.receipts = {}
 
     def apply_review(self, proposal, reviewer, docs, approved):
-        if not approved:
-            return "Rejected; no write"
         if "approve" not in reviewer.grants or reviewer.name == proposal.proposer:
             raise PermissionError("Independent reviewer required")
         doc = retrieve(docs, self.case, reviewer)
+        if not approved:
+            return "Rejected; no write"
         if not doc or (doc["id"], doc["version"], doc["route"]) != (
             proposal.source, proposal.source_version, proposal.destination
         ):

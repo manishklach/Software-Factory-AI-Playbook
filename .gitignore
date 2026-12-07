@@ -1,0 +1,6 @@
+__pycache__/
+_site/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm

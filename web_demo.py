@@ -2,13 +2,15 @@
 import argparse
 import json
 import secrets
-from dataclasses import replace
+import sqlite3
+from copy import deepcopy
+from dataclasses import asdict, replace
 from html import escape
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs
 
-from workflow_demo import MockQueue, OPERATOR, REVIEWER, projection, propose, retrieve
+from workflow_demo import MockQueue, OPERATOR, REVIEWER, Proposal, projection, propose, retrieve
 
 ROOT = Path(__file__).resolve().parent
 USERS = {"North operator": OPERATOR, "North reviewer": REVIEWER,
@@ -18,6 +20,9 @@ USERS = {"North operator": OPERATOR, "North reviewer": REVIEWER,
 class Demo:
     def __init__(self, fixture):
         self.fixture = fixture
+        self.docs = deepcopy(fixture["documents"])
+        self.history = []
+        self.updated = False
         self.queue = MockQueue(fixture["case"])
         self.user = "North operator"
         self.proposal = None
@@ -34,16 +39,25 @@ class Demo:
             self.__init__(self.fixture)
         else:
             actor = USERS[self.user]
-            docs = self.fixture["documents"]
+            docs = self.docs
             evidence = retrieve(docs, self.queue.case, actor)
             if not evidence or self.outcome:
                 raise ValueError("Action unavailable.")
             if action == "propose" and self.proposal is None:
                 self.proposal = propose(self.queue.case, docs, actor)
+                self.history.append(f"{actor.name} proposed {self.proposal.destination} using {evidence['id']} v{evidence['version']} under {actor.tenant}/{evidence['group']} access.")
+            elif action == "update" and self.proposal and not self.updated and self.user == "North reviewer":
+                evidence["version"] += 1
+                self.updated = True
+                self.history.append(f"Simulated source update: {evidence['id']} now at v{evidence['version']}.")
             elif action in ("approve", "reject") and self.proposal:
-                if "approve" not in actor.grants or actor.name == self.proposal.proposer:
-                    raise PermissionError("An independent reviewer must decide.")
-                self.outcome = self.queue.apply_review(self.proposal, actor, docs, action == "approve")
+                try:
+                    self.outcome = self.queue.apply_review(self.proposal, actor, docs, action == "approve")
+                except ValueError as exc:
+                    self.history.append(f"Review blocked: {exc}. Return to North operator for a fresh proposal.")
+                    self.proposal = None
+                else:
+                    self.history.append(f"{actor.name}: {self.outcome}. Mock writes: {len(self.queue.receipts)}.")
             else:
                 raise ValueError("Action unavailable.")
         self.token = secrets.token_urlsafe()
@@ -61,7 +75,7 @@ class Demo:
         actor = USERS[self.user]
         case = self.queue.case
         try:
-            doc = retrieve(self.fixture["documents"], case, actor)
+            doc = retrieve(self.docs, case, actor)
         except PermissionError:
             body = "<article><h2>Case access denied</h2><p>This case belongs to a different tenant.</p></article>"
         else:
@@ -71,6 +85,8 @@ class Demo:
             controls = ""
             if not self.outcome and self.proposal and "approve" in actor.grants:
                 controls = form(button("approve", "Approve action") + button("reject", "Reject"))
+                if not self.updated:
+                    controls += form(button("update", "Simulate source update"))
             elif not self.proposal and doc and "propose" in actor.grants:
                 controls = form(button("propose", "Propose routing"))
             state = self.outcome or ("Awaiting North reviewer" if self.proposal else "Awaiting North operator")
@@ -87,10 +103,36 @@ class Demo:
 <h3>Cited evidence</h3>{citation}</article><section><article><small>HUMAN REVIEW</small><h2>{escape(state)}</h2>
 {route}{controls}<p>Mock system writes · {len(self.queue.receipts)}</p></article>
 <article><small>PILOT ECONOMICS</small><h2>ROI projection</h2>{roi}</article></section>"""
+            entries = "".join(f"<li>{escape(event)}</li>" for event in self.history)
+            body += "<article><h2>Decision history</h2>" + (f"<ol>{entries}</ol>" if entries else "<p>Awaiting the first proposal.</p>") + "</article>"
         return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Workflow review desk</title><link rel="stylesheet" href="/style.css"><main><header><div><small>FDE WORKFLOW PLAYBOOK</small>
 <h1>Workflow review desk</h1></div>{reset}</header><aside>{switch}<span>Synthetic data · local session</span></aside>
 <p role="status">{escape(message)}</p>{body}</main></html>"""
+
+
+def save(db, demo):
+    state = dict(fixture=demo.fixture, docs=demo.docs, case=demo.queue.case, user=demo.user,
+                 outcome=demo.outcome, history=demo.history, updated=demo.updated,
+                 proposal=asdict(demo.proposal) if demo.proposal else None,
+                 receipts=[[asdict(key), value] for key, value in demo.queue.receipts.items()])
+    with db:
+        db.execute("INSERT OR REPLACE INTO session VALUES (1, ?)", (json.dumps(state),))
+
+
+def restore(db, fixture):
+    db.execute("CREATE TABLE IF NOT EXISTS session (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)")
+    row = db.execute("SELECT payload FROM session WHERE id=1").fetchone()
+    if row is None:
+        return Demo(fixture)
+    state = json.loads(row[0])
+    demo = Demo(state["fixture"])
+    demo.docs, demo.user, demo.history = state["docs"], state["user"], state["history"]
+    demo.updated, demo.outcome = state["updated"], state["outcome"]
+    demo.queue.case = state["case"]
+    demo.queue.receipts = {Proposal(**key): value for key, value in state["receipts"]}
+    demo.proposal = Proposal(**state["proposal"]) if state["proposal"] else None
+    return demo
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -116,7 +158,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404)
         fields = parse_qs(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode())
         try:
-            self.server.demo.act({key: values[0] for key, values in fields.items()})
+            candidate = deepcopy(self.server.demo)
+            candidate.act({key: values[0] for key, values in fields.items()})
+            save(self.server.db, candidate)
+            self.server.demo = candidate
         except (ValueError, PermissionError) as exc:
             return self.respond(409, self.server.demo.page(str(exc)), "text/html")
         self.send_response(303)
@@ -127,7 +172,10 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
-    with HTTPServer(("127.0.0.1", parser.parse_args().port), Handler) as server:
-        server.demo = Demo(json.loads((ROOT / "demo_fixture.json").read_text(encoding="utf-8")))
+    parser.add_argument("--db", default="review-desk.sqlite", help="SQLite session file")
+    args = parser.parse_args()
+    with HTTPServer(("127.0.0.1", args.port), Handler) as server, sqlite3.connect(args.db) as db:
+        server.db = db
+        server.demo = restore(db, json.loads((ROOT / "demo_fixture.json").read_text(encoding="utf-8")))
         print(f"Open http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()
