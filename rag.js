@@ -34,7 +34,7 @@
             quantized: true
           });
           answer.textContent = "Reading the permitted passage…";
-          const result = await generator("question: " + question + " context: " + doc.text,
+          const result = await generator("Read this passage and answer the question. Passage: " + doc.text + " Question: " + question,
             {max_new_tokens: 32, do_sample: false});
           const generated = result[0].generated_text.trim().replace(/[.!?]+$/, "");
           doc = generated && doc.text.toLowerCase().includes(generated.toLowerCase())
