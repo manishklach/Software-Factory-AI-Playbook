@@ -106,7 +106,7 @@ class Demo:
             entries = "".join(f"<li>{escape(event)}</li>" for event in self.history)
             body += "<article><h2>Decision history</h2>" + (f"<ol>{entries}</ol>" if entries else "<p>Awaiting the first proposal.</p>") + "</article>"
         return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Workflow review desk</title><link rel="stylesheet" href="/style.css"><main><header><div><small>FDE WORKFLOW PLAYBOOK</small>
+<title>Workflow review desk</title><link rel="stylesheet" href="/style.css"><main><header><div><small>SOFTWARE FACTORY AI PLAYBOOK</small>
 <h1>Workflow review desk</h1></div>{reset}</header><aside>{switch}<span>Synthetic data · local session</span></aside>
 <p role="status">{escape(message)}</p>{body}</main></html>"""
 

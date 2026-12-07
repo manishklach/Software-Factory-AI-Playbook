@@ -65,7 +65,7 @@ Use unrounded inputs: slots = ceiling(tasks/day ÷ 28,800 × peak factor × occu
 
 ### Fleet expansion scenario
 
-The [fleet map](https://manishklach.github.io/enterprise-ai-implementation-playbook/fleet.html) explores a separate capacity target of eight isolated cells with 512 concurrent task slots each. Each cell reserves 32 slots for orchestration, 64 for evidence, 192 for engineering, 96 for verification, 48 for operations and 80 for integration. These allocations are hypotheses to tune with queue age and observed service times. The 20,000-task/day example above has a much smaller estimated concurrency requirement.
+The [fleet map](https://manishklach.github.io/Software-Factory-AI-Playbook/fleet.html) explores a separate capacity target of eight isolated cells with 512 concurrent task slots each. Each cell reserves 32 slots for orchestration, 64 for evidence, 192 for engineering, 96 for verification, 48 for operations and 80 for integration. These allocations are hypotheses to tune with queue age and observed service times. The 20,000-task/day example above has a much smaller estimated concurrency requirement.
 
 Losing a cell removes 512 slots and leaves 3,584. Keep recoverable task state in a durable ledger. Reassign work only to cells permitted to handle the tenant’s data. When no eligible capacity remains, queue the case and surface the delay. Validate failover, model quotas, connector limits, reviewer backlog and cost per correct completion before treating slot counts as usable throughput.
 

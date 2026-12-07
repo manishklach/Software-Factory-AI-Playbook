@@ -1,14 +1,14 @@
-# Enterprise AI Implementation Playbook
+# Software Factory AI Playbook
 
-[![Reference fleet architecture with eight cells and 4,096 concurrent agent slots](docs/fleet.png)](https://manishklach.github.io/enterprise-ai-implementation-playbook/fleet.html)
+[![Reference fleet architecture with eight cells and 4,096 concurrent agent slots](docs/fleet.png)](https://manishklach.github.io/Software-Factory-AI-Playbook/fleet.html)
 
-[Explore the fleet layout](https://manishklach.github.io/enterprise-ai-implementation-playbook/fleet.html) · [MIT License](LICENSE)
+[Explore the fleet layout](https://manishklach.github.io/Software-Factory-AI-Playbook/fleet.html) · [MIT License](LICENSE)
 
-**[Try the live workflow demo](https://manishklach.github.io/enterprise-ai-implementation-playbook/)** · No installation or sign-in required. Open the cited evidence, propose a route, switch to South operator to see tenant isolation, then switch to North reviewer to approve or reject. Approval reveals the projected ROI.
+**[Try the live workflow demo](https://manishklach.github.io/Software-Factory-AI-Playbook/)** · No installation or sign-in required. Open the cited evidence, propose a route, switch to South operator to see tenant isolation, then switch to North reviewer to approve or reject. Approval reveals the projected ROI.
 
 The hosted walkthrough serves interactive screens generated from the local Python demo and its public synthetic fixture. Identity switching simulates enterprise permissions. Each visitor navigates independently, and Restart demo returns to intake.
 
-A reusable build plan for turning an enterprise workflow into a measured AI pilot. Choose the industry, operator, and business outcome during discovery. Start with one decision that recurs often enough to evaluate. Keep the evidence contract, replay method, approval boundary, and handover procedure reusable across projects.
+This playbook follows a software change from an operator's request through acceptance tests to a released enterprise AI workflow. The demo shows how that workflow handles a business case and estimates pilot ROI. Choose the industry, operator, and business outcome during discovery. Start with one decision that recurs often enough to evaluate. Keep the evidence contract, replay method, approval boundary, and handover procedure reusable across projects.
 
 ## How the demo works
 
