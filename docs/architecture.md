@@ -95,10 +95,32 @@ Run `python benchmark.py` from the repo root to emit JSON. [Recorded trials](ben
 
 On one host, the current lock-per-case writer delivered **352 cases/s**. A dedicated writer committing 16 receipts at once delivered **4,847 cases/s**. Batches of 64 reached **13,621 cases/s** (38.7× the current writer). The matched dedicated-writer control with one receipt per transaction reached **410 cases/s**. Grouping 64 receipts reduced transactions per 4,096 cases from 4,096 to 64.
 
-Medians of three trials per setting, with 32 producer threads, a fresh SQLite WAL database and FULL synchronization. The batch harness drains a ready backlog through one writer. It measures steady bulk throughput including preparation and drain. Sparse arrivals, time-to-fill, external actions, machine power loss and distributed failover need separate tests. Responses can repeat on retry; uniqueness applies to the logical receipt per case.
+Medians of three trials per setting, with 32 producer threads, a fresh SQLite WAL database and FULL synchronization. The batch harness drains a ready backlog through one writer. It measures steady bulk throughput including preparation and drain. The arrival benchmark below measures sparse traffic and fill time. External actions, machine power loss and distributed failover need separate tests. Responses can repeat on retry; uniqueness applies to the logical receipt per case.
 
 The original baseline calls the earlier benchmark unchanged. The dedicated writer receives ordered results from the same proposal and review functions, inserts each group in one transaction, and reads back the stored values to reject conflicting key reuse. Compare its batch sizes to isolate grouping from the change in writer topology. Transaction p95 in the raw file includes conflict verification and commit, and excludes batch formation. The live desk remains a single-case demo.
 
 The parent killed the writer at three boundaries in separate 256-case runs. Before commit, 128 observed acknowledgements and 128 ledger rows survived. After commit but before acknowledgement, 128 acknowledgements and 144 rows survived. Halfway through acknowledging that batch, 136 acknowledgements and 144 rows survived. Replaying all 256 requests after each restart returned the original receipts and left exactly 256 logical receipts each time. The controller observes ACKs over a pipe, waits for a deterministic checkpoint, terminates the process without cleanup, then opens the same file and checks integrity and exact receipt values. A new writer process retries acknowledged, ambiguous and previously unsubmitted cases. The parent remains alive throughout.
 
 [Benchmark source](../batch_benchmark.py) · [Raw trials and recovery counts](batch-results.json)
+
+## Sparse and bursty arrivals
+
+Use a cap of 64 receipts and a 1 ms maximum fill wait for this workload. It delivered 40.4 acknowledgements/s at 5.10 ms p95 under sparse arrivals, and 824.6/s at 7.17 ms p95 during the burst replay. We kept configurations within 2% of the best observed throughput in both profiles, then chose the lowest worse-of-two p95. This choice is specific to these arrival rates and this host.
+
+| Batch cap | Fill wait (ms) | Sparse ACK/s | Sparse p95 (ms) | Bursty ACK/s | Bursty p95 (ms) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0 | 40.4 | 4.20 | 401.9 | 1849.11 |
+| 16 | 1 | 40.4 | 4.57 | 817.7 | 19.91 |
+| 16 | 5 | 40.3 | 9.14 | 820.3 | 19.98 |
+| 16 | 20 | 40.0 | 24.09 | 817.7 | 20.13 |
+| 64 | 1 | 40.4 | 5.10 | 824.6 | 7.17 |
+| 64 | 5 | 40.3 | 9.01 | 824.2 | 10.68 |
+| 64 | 20 | 40.0 | 24.00 | 817.7 | 23.28 |
+
+Medians of three trials per setting. Sparse traffic releases one receipt every 25 ms. Bursty traffic releases 97 simultaneously every 125 ms. ACK latency includes scheduling delay, backlog, batch fill and durable commit.
+
+The writer uses the same WAL/FULL SQLite connection, idempotent inserts and receipt checks as the crash-tested batch benchmark. Each trial starts with a new database and preconstructed unique receipts. The harness releases work on a monotonic schedule independent of earlier acknowledgements. The writer flushes when full or when the oldest pending receipt reaches its fill deadline. A busy writer can miss that deadline. The final partial batch uses the same timer. One timestamp immediately after the commit returns applies to every receipt in that transaction. Each run reports nearest-rank p95 and total verified receipts divided by elapsed time from first scheduled arrival to final acknowledgement. Every recovered key/value is compared with its input after the timed loop.
+
+Each sparse trial has 80 receipts, each burst trial 1,552. The order of configurations is shuffled with fixed seeds across 42 trials. These are finite, arrival-limited replays. Whole-run ACK/s includes the gaps between bursts and differs from saturated bulk throughput. Measurements cover the receipt stage on one host and exclude preparation, network response delivery, model calls and human review. Small timing differences across runs are expected.
+
+Run `python arrival_benchmark.py --output results.json`. [Source](../arrival_benchmark.py) · [Raw trials](arrival-results.json)

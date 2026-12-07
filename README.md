@@ -42,6 +42,22 @@ At 32 workers, a single durable SQLite receipt writer sustained 350.8 verified c
 
 Reproduce from the repo root with `python benchmark.py` (Python standard library). [Method and interpretation](docs/architecture.md#single-host-receipt-benchmark) · [All 15 trial records and environment](docs/benchmark-results.json)
 
+### Sparse and bursty arrivals
+
+Use a cap of 64 receipts and a 1 ms maximum fill wait for this workload. It delivered 40.4 acknowledgements/s at 5.10 ms p95 under sparse arrivals, and 824.6/s at 7.17 ms p95 during the burst replay. We kept configurations within 2% of the best observed throughput in both profiles, then chose the lowest worse-of-two p95. This choice is specific to these arrival rates and this host.
+
+| Batch cap | Fill wait (ms) | Sparse ACK/s | Sparse p95 (ms) | Bursty ACK/s | Bursty p95 (ms) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0 | 40.4 | 4.20 | 401.9 | 1849.11 |
+| 16 | 1 | 40.4 | 4.57 | 817.7 | 19.91 |
+| 16 | 5 | 40.3 | 9.14 | 820.3 | 19.98 |
+| 16 | 20 | 40.0 | 24.09 | 817.7 | 20.13 |
+| 64 | 1 | 40.4 | 5.10 | 824.6 | 7.17 |
+| 64 | 5 | 40.3 | 9.01 | 824.2 | 10.68 |
+| 64 | 20 | 40.0 | 24.00 | 817.7 | 23.28 |
+
+Medians of three trials per setting. Sparse traffic releases one receipt every 25 ms. Bursty traffic releases 97 simultaneously every 125 ms. ACK latency includes scheduling delay, backlog, batch fill and durable commit. Reproduce with `python arrival_benchmark.py --output results.json`. [Method](docs/architecture.md#sparse-and-bursty-arrivals) · [42 raw trials](docs/arrival-results.json)
+
 ### Batched commits and crash recovery
 
 On one host, the current lock-per-case writer delivered **352 cases/s**. A dedicated writer committing 16 receipts at once delivered **4,847 cases/s**. Batches of 64 reached **13,621 cases/s** (38.7× the current writer). The matched dedicated-writer control with one receipt per transaction reached **410 cases/s**. Grouping 64 receipts reduced transactions per 4,096 cases from 4,096 to 64.
