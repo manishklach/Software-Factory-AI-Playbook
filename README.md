@@ -42,6 +42,12 @@ At 32 workers, a single durable SQLite receipt writer sustained 350.8 verified c
 
 Reproduce from the repo root with `python benchmark.py` (Python standard library). [Method and interpretation](docs/architecture.md#single-host-receipt-benchmark) · [All 15 trial records and environment](docs/benchmark-results.json)
 
+### Integrated workflow under mixed HTTP traffic
+
+The local Python review desk now commits workflow state and approval receipts together. Its writer groups up to 64 pending mutations and waits up to 1 ms from the oldest enqueue to fill a batch. On one host, three mixed HTTP runs delivered 100.9 approvals/s (median), with scheduled-arrival-to-client-ACK p95 of 44.85 ms for spaced arrivals and 57.60 ms for bursts. Across 684 approvals, 600 shared a transaction; the largest observed group was 19. The earlier receipt-only benchmark excludes HTTP, state serialization and client scheduling.
+
+In the post-commit kill, the client had observed 12 acknowledgements and SQLite recovered 16 receipts. Resending all 40 original approval requests after restarting the service produced exactly 40 logical receipts. All three kill points preserved acknowledged receipts and produced zero duplicates. Reproduce with `python workflow_load.py --output results.json`. [Method](docs/operations.md#durable-http-approval-batches) · [Raw results](docs/workflow-load-results.json)
+
 ### Sparse and bursty arrivals
 
 Use a cap of 64 receipts and a 1 ms maximum fill wait for this workload. It delivered 40.4 acknowledgements/s at 5.10 ms p95 under sparse arrivals, and 824.6/s at 7.17 ms p95 during the burst replay. We kept configurations within 2% of the best observed throughput in both profiles, then chose the lowest worse-of-two p95. This choice is specific to these arrival rates and this host.

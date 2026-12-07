@@ -8,7 +8,10 @@ import sqlite3
 from copy import deepcopy
 from dataclasses import asdict, replace
 from html import escape
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Lock
+from contextlib import closing
+from receipt_writer import ReceiptWriter
 from pathlib import Path
 from urllib.parse import parse_qs
 
@@ -134,22 +137,24 @@ class Demo:
 <p><a href="factory.html">Walk through a software release</a></p><p role="status">{escape(message)}</p>{body}{panel}</main></html>"""
 
 
-def save(db, demo):
+def snapshot(demo):
     state = dict(fixture=demo.fixture, docs=demo.docs, case=demo.queue.case, user=demo.user,
                  outcome=demo.outcome, history=demo.history, updated=demo.updated, revoked=demo.revoked,
                  proposal=asdict(demo.proposal) if demo.proposal else None,
                  receipts=[[asdict(key), value] for key, value in demo.queue.receipts.items()])
-    with db:
-        db.execute("INSERT OR REPLACE INTO session VALUES (1, ?)", (json.dumps(state),))
+    state["retry_token"] = getattr(demo, "retry_token", None)
+    state["token"] = demo.token
+    return json.dumps(state)
 
 
-def restore(db, fixture):
-    db.execute("CREATE TABLE IF NOT EXISTS session (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)")
-    row = db.execute("SELECT payload FROM session WHERE id=1").fetchone()
+def restore(db, fixture, desk=1):
+    row = db.execute("SELECT payload FROM session WHERE id=?", (desk,)).fetchone()
     if row is None:
         return Demo(fixture)
     state = json.loads(row[0])
     demo = Demo(state["fixture"])
+    demo.retry_token = state.get("retry_token")
+    demo.token = state.get("token", demo.token)
     demo.docs, demo.user, demo.history = state["docs"], state["user"], state["history"]
     demo.updated, demo.outcome = state["updated"], state["outcome"]
     demo.revoked = state.get("revoked", False)
@@ -159,7 +164,36 @@ def restore(db, fixture):
     return demo
 
 
+class WorkflowServer(ThreadingHTTPServer):
+    request_queue_size = 128
+    daemon_threads = False
+
+    def __init__(self, address, path, checkpoint=lambda phase: None):
+        super().__init__(address, Handler)
+        self.writer = ReceiptWriter(path, checkpoint)
+        self.fixture = json.loads((ROOT / "demo_fixture.json").read_text(encoding="utf-8"))
+        self.desks = {}
+        self.registry_lock = Lock()
+
+    def desk(self, key):
+        with self.registry_lock:
+            if key not in self.desks:
+                with closing(sqlite3.connect(self.writer.path)) as db:
+                    self.desks[key] = [Lock(), restore(db, self.fixture, key)]
+            return self.desks[key]
+
+    def server_close(self):
+        super().server_close()
+        self.writer.close()
+
+
 class Handler(BaseHTTPRequestHandler):
+    def select_desk(self):
+        key = self.headers.get("X-Demo-Desk", "1")
+        if not key.isascii() or not key.isdecimal() or len(key) > 9:
+            raise ValueError("Invalid desk ID")
+        return int(key)
+
     def respond(self, status, content, mime):
         payload = content.encode()
         self.send_response(status)
@@ -171,7 +205,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/":
-            self.respond(200, self.server.demo.page(), "text/html")
+            try:
+                demo = self.server.desk(self.select_desk())[1]
+            except ValueError:
+                return self.send_error(400)
+            self.respond(200, demo.page(), "text/html")
         elif self.path == "/style.css":
             self.respond(200, (ROOT / "web_demo.css").read_text(), "text/css")
         elif self.path == "/factory.html":
@@ -182,8 +220,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
+        try:
+            key = self.select_desk()
+        except ValueError:
+            return self.send_error(400)
+        desk = self.server.desk(key)
         if self.path == "/ask":
-            demo = self.server.demo
+            demo = desk[1]
             try:
                 size = int(self.headers.get("Content-Length", 0))
                 if not 0 < size <= 4096:
@@ -204,20 +247,42 @@ class Handler(BaseHTTPRequestHandler):
                                  OpenAI(timeout=30, max_retries=0))
             except Exception:
                 return self.send_error(502, "Model response unavailable")
+            if desk[1] is not demo:
+                return self.send_error(409)
             return self.respond(200, json.dumps({"source": doc}), "application/json")
         if self.path != "/":
             return self.send_error(404)
         fields = parse_qs(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode())
+        ack = None
+        batch_size = None
         try:
-            candidate = deepcopy(self.server.demo)
-            candidate.act({key: values[0] for key, values in fields.items()})
-            save(self.server.db, candidate)
-            self.server.demo = candidate
+            form = {name: values[0] for name, values in fields.items()}
+            with desk[0]:
+                current = desk[1]
+                token = form.get("token")
+                replay = token and token == getattr(current, "retry_token", None) and form.get("action") == "approve"
+                if not replay:
+                    candidate = deepcopy(current)
+                    candidate.act(form)
+                    approved = form.get("action") == "approve" and bool(candidate.queue.receipts)
+                    candidate.retry_token = token if approved else None
+                    receipt = (token, candidate.outcome) if approved else None
+                    batch_size = self.server.writer.save(key, snapshot(candidate), receipt)
+                    desk[1] = candidate
+                if replay or approved:
+                    ack = desk[1].outcome
         except (ValueError, PermissionError) as exc:
-            return self.respond(409, self.server.demo.page(str(exc)), "text/html")
+            return self.respond(409, desk[1].page(str(exc)), "text/html")
         self.send_response(303)
+        self.send_header("Content-Length", "0")
+        if ack:
+            self.send_header("X-Demo-Receipt", ack)
+        if batch_size:
+            self.send_header("X-Commit-Size", str(batch_size))
         self.send_header("Location", "/")
         self.end_headers()
+        if ack:
+            self.server.writer.checkpoint("after_http_ack")
 
 
 if __name__ == "__main__":
@@ -225,8 +290,6 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--db", default="review-desk.sqlite", help="SQLite session file")
     args = parser.parse_args()
-    with HTTPServer(("127.0.0.1", args.port), Handler) as server, sqlite3.connect(args.db) as db:
-        server.db = db
-        server.demo = restore(db, json.loads((ROOT / "demo_fixture.json").read_text(encoding="utf-8")))
+    with WorkflowServer(("127.0.0.1", args.port), args.db) as server:
         print(f"Open http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()

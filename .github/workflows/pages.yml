@@ -5,6 +5,8 @@ on:
     paths:
       - 'build_pages.py'
       - 'batch_benchmark.py'
+      - 'receipt_writer.py'
+      - 'workflow_load.py'
       - 'benchmark.py'
       - 'docs/fleet.html'
       - 'docs/factory.html'

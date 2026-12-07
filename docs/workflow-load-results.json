@@ -1,0 +1,99 @@
+{
+  "python": "3.11.9",
+  "host": "Windows-10-10.0.26300-SP0",
+  "sqlite": "3.45.1",
+  "trials": [
+    {
+      "acks": 228,
+      "acks_s": 101.32293084552146,
+      "scheduled_to_http_ack_p95_ms": {
+        "sparse": 44.84660000598522,
+        "burst": 59.965000001829914
+      },
+      "acknowledgements_by_transaction_size": {
+        "1": 27,
+        "4": 8,
+        "19": 38,
+        "9": 18,
+        "2": 10,
+        "8": 16,
+        "18": 36,
+        "6": 12,
+        "16": 16,
+        "15": 30,
+        "14": 14,
+        "3": 3
+      }
+    },
+    {
+      "acks": 228,
+      "acks_s": 100.94579122465262,
+      "scheduled_to_http_ack_p95_ms": {
+        "sparse": 44.77650000044386,
+        "burst": 51.82840000197753
+      },
+      "acknowledgements_by_transaction_size": {
+        "1": 28,
+        "2": 14,
+        "17": 68,
+        "15": 45,
+        "6": 12,
+        "19": 19,
+        "7": 7,
+        "13": 26,
+        "9": 9
+      }
+    },
+    {
+      "acks": 228,
+      "acks_s": 100.6464370564123,
+      "scheduled_to_http_ack_p95_ms": {
+        "sparse": 45.197600002575115,
+        "burst": 57.601000001886725
+      },
+      "acknowledgements_by_transaction_size": {
+        "2": 10,
+        "1": 29,
+        "5": 15,
+        "16": 32,
+        "11": 44,
+        "4": 4,
+        "7": 14,
+        "18": 36,
+        "19": 19,
+        "8": 8,
+        "14": 14,
+        "3": 3
+      }
+    }
+  ],
+  "crash": [
+    {
+      "phase": "before_commit",
+      "observed_before_kill": 12,
+      "recovered": 12,
+      "replayed": 40,
+      "final_unique": 40,
+      "lost_acks": 0,
+      "duplicate_receipts": 0
+    },
+    {
+      "phase": "after_commit",
+      "observed_before_kill": 12,
+      "recovered": 16,
+      "replayed": 40,
+      "final_unique": 40,
+      "lost_acks": 0,
+      "duplicate_receipts": 0
+    },
+    {
+      "phase": "after_http_ack",
+      "observed_before_kill": 21,
+      "recovered": 24,
+      "replayed": 40,
+      "final_unique": 40,
+      "lost_acks": 0,
+      "duplicate_receipts": 0
+    }
+  ]
+}
