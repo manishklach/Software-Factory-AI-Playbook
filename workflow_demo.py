@@ -1,6 +1,7 @@
 """Offline synthetic enterprise workflow. Run with --help for review modes."""
 import argparse
 import json
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import mean
@@ -12,6 +13,7 @@ class Identity:
     tenant: str
     groups: frozenset
     grants: frozenset
+    subject: str
 
 
 @dataclass(frozen=True)
@@ -22,10 +24,11 @@ class Proposal:
     source_version: int
     destination: str
     proposer: str
+    expires_at: float = 0
 
 
-OPERATOR = Identity("operator", "north", frozenset({"casework"}), frozenset({"read", "propose"}))
-REVIEWER = Identity("reviewer", "north", frozenset({"casework"}), frozenset({"read", "approve"}))
+OPERATOR = Identity("operator", "north", frozenset({"casework"}), frozenset({"read", "propose"}), "north/op-1")
+REVIEWER = Identity("reviewer", "north", frozenset({"casework"}), frozenset({"read", "approve"}), "north/rev-1")
 AGENT_SCOPE = frozenset({"read", "propose"})
 
 
@@ -36,7 +39,7 @@ def retrieve(docs, case, actor):
     eligible = [d for d in docs if d["tenant"] == actor.tenant and d["group"] in actor.groups]
     ranked = [(len(terms & set(d["text"].lower().split())), d) for d in eligible]
     score, doc = max(ranked, key=lambda item: item[0], default=(0, None))
-    return doc if score else None
+    return doc if terms and score == len(terms) else None
 
 
 def propose(case, docs, actor):
@@ -46,7 +49,7 @@ def propose(case, docs, actor):
     if doc is None:
         return None
     print(f'Guidance: {doc["text"]} [{doc["id"]} v{doc["version"]}]')
-    return Proposal(case["id"], case["version"], doc["id"], doc["version"], doc["route"], actor.name)
+    return Proposal(case["id"], case["version"], doc["id"], doc["version"], doc["route"], actor.subject, time.time() + 900)
 
 
 class MockQueue:
@@ -55,17 +58,19 @@ class MockQueue:
         self.receipts = {}
 
     def apply_review(self, proposal, reviewer, docs, approved):
-        if "approve" not in reviewer.grants or reviewer.name == proposal.proposer:
+        if "approve" not in reviewer.grants or reviewer.subject == proposal.proposer:
             raise PermissionError("Independent reviewer required")
         doc = retrieve(docs, self.case, reviewer)
         if not approved:
             return "Rejected; no write"
+        if proposal in self.receipts:
+            return self.receipts[proposal]
+        if time.time() >= proposal.expires_at:
+            raise ValueError("Approval window expired")
         if not doc or (doc["id"], doc["version"], doc["route"]) != (
             proposal.source, proposal.source_version, proposal.destination
         ):
             raise ValueError("Evidence changed or access revoked")
-        if proposal in self.receipts:
-            return self.receipts[proposal]
         if (self.case["id"], self.case["version"]) != (proposal.case_id, proposal.case_version):
             raise ValueError("Case changed; request fresh approval")
         self.case.update(queue=proposal.destination, version=proposal.case_version + 1)

@@ -1,5 +1,19 @@
 # Software Factory AI Playbook
 
+**[Follow a request from brief to release](https://manishklach.github.io/Software-Factory-AI-Playbook/factory.html)** · SF-17 asks for a 15-minute approval window on case C-17. The interactive walkthrough simulates the delivery process. The local Python runtime enforces the resulting rule.
+
+| Stage | What you follow |
+| --- | --- |
+| Brief | Turn an operator's delayed approval into a deadline and two observable acceptance cases. |
+| Agent tasks | Assign the decision operation to a runtime agent and boundary/retry coverage to an independent verifier. |
+| QA | Inspect the expected zero-write expiry and single-receipt retry. Open the executable tests and deployment checks. |
+| Human approval | Review the candidate and approve its simulated release or return it to QA. |
+| Release | Inspect the release record, then open the review desk to exercise the business workflow. |
+
+**Demo scope.** Retrieval requires all query terms to occur in an authorized fixture passage and returns its text deterministically. The demo uses no LLM or embedding service. The local server shares one presenter session; the form token detects a stale view. All identities and controls are synthetic. The fleet's 4,096 slots are a proposed capacity target awaiting a load benchmark.
+
+**Try mid-session revocation.** Propose routing, switch to North reviewer, then select **Simulate reviewer access revocation**. The citation and history disappear and the current reviewer loses approval access. Restart the demo to restore fixture grants. Pending local proposals expire after 15 minutes, including time spent offline. Older pending proposals without a deadline require a fresh proposal. Hosted Pages serves static walkthroughs; the Python tests exercise wall-clock expiry and authorized receipt recovery.
+
 [![Reference fleet architecture with eight cells and 4,096 concurrent agent slots](docs/fleet.png)](https://manishklach.github.io/Software-Factory-AI-Playbook/fleet.html)
 
 [Explore the fleet layout](https://manishklach.github.io/Software-Factory-AI-Playbook/fleet.html) · [MIT License](LICENSE)
@@ -48,10 +62,10 @@ sequenceDiagram
         UI-->>R: Rejected, intake unchanged, zero writes
     else Reviewer approves
         UI->>Q: Submit bound proposal and reviewer identity
-        Q->>Q: Check reviewer grant, independence and current evidence
+        Q->>Q: Check current case access, reviewer grant and independence
         alt Existing receipt for this proposal
             Q-->>UI: Return original receipt
-        else Fresh proposal and matching case version
+        else Unexpired proposal, current evidence and matching case version
             Q->>Q: Route to specialist and increment case version
             Q-->>UI: Return ACK-1
         else Stale evidence or case version
@@ -60,7 +74,7 @@ sequenceDiagram
     end
 ```
 
-The browser’s **Restart demo** control restores the initial case so you can present both decisions. The mock connector retains receipts in memory. For an enterprise implementation, persist the approved revision and operation key before dispatch, then reconcile ambiguous acknowledgements against the system of record. [Approval template](templates/approval.md) · [Integration template](templates/integration.md)
+The browser’s **Restart demo** control restores the initial case so you can present both decisions. The CLI retains receipts in memory. The local review desk persists them in SQLite. For an enterprise implementation, persist the approved revision and operation key before dispatch, then reconcile ambiguous acknowledgements against the system of record. [Approval template](templates/approval.md) · [Integration template](templates/integration.md)
 
 ### 3. How does the pilot estimate ROI?
 

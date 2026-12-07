@@ -5,6 +5,7 @@ on:
     paths:
       - 'build_pages.py'
       - 'docs/fleet.html'
+      - 'docs/factory.html'
       - 'web_demo.*'
       - 'workflow_demo.py'
       - 'test_*.py'

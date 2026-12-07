@@ -1,9 +1,11 @@
 import json
 import unittest
+from unittest.mock import patch
 from dataclasses import replace
 from pathlib import Path
 
 from workflow_demo import MockQueue, OPERATOR, REVIEWER, propose, retrieve
+from web_demo import Demo
 
 
 class WorkflowTest(unittest.TestCase):
@@ -37,5 +39,34 @@ class WorkflowTest(unittest.TestCase):
     def test_repeated_delivery_returns_original_receipt(self):
         args = (self.proposal, REVIEWER, self.docs, True)
         first = self.queue.apply_review(*args)
-        self.assertEqual(self.queue.apply_review(*args), first)
+        self.docs[0]["version"] += 1
+        with patch("workflow_demo.time.time", return_value=self.proposal.expires_at + 1):
+            self.assertEqual(self.queue.apply_review(*args), first)
         self.assertEqual((self.queue.case["queue"], self.queue.case["version"]), ("specialist", 2))
+
+    def test_expiry_boundary(self):
+        args = (self.proposal, REVIEWER, self.docs, True)
+        with patch("workflow_demo.time.time", return_value=self.proposal.expires_at):
+            with self.assertRaisesRegex(ValueError, "expired"):
+                self.queue.apply_review(*args)
+        self.assertFalse(self.queue.receipts)
+        with patch("workflow_demo.time.time", return_value=self.proposal.expires_at - 1):
+            self.assertIn("ACK-1", self.queue.apply_review(*args))
+
+    def test_revocation_during_review(self):
+        demo = Demo({"case": self.queue.case, "documents": self.docs})
+        for action in ["propose", "switch", "revoke"]:
+            demo.act({"action": action, "user": "North reviewer", "token": demo.token})
+        self.assertNotIn("GUIDE-N", demo.page())
+        with self.assertRaises(PermissionError):
+            demo.act({"action": "approve", "token": demo.token})
+        self.assertFalse(demo.queue.receipts)
+
+    def test_renamed_proposer_cannot_self_approve(self):
+        actor = replace(OPERATOR, name="new display name", grants=REVIEWER.grants)
+        with self.assertRaises(PermissionError):
+            self.queue.apply_review(self.proposal, actor, self.docs, True)
+
+    def test_partial_query_abstains(self):
+        case = dict(self.queue.case, query="specialist unrelated")
+        self.assertIsNone(retrieve(self.docs, case, OPERATOR))

@@ -14,7 +14,7 @@ from workflow_demo import MockQueue, OPERATOR, REVIEWER, Proposal, projection, p
 
 ROOT = Path(__file__).resolve().parent
 USERS = {"North operator": OPERATOR, "North reviewer": REVIEWER,
-         "South operator": replace(OPERATOR, tenant="south")}
+         "South operator": replace(OPERATOR, tenant="south", subject="south/op-1")}
 
 
 class Demo:
@@ -23,11 +23,18 @@ class Demo:
         self.docs = deepcopy(fixture["documents"])
         self.history = []
         self.updated = False
+        self.revoked = False
         self.queue = MockQueue(fixture["case"])
         self.user = "North operator"
         self.proposal = None
         self.outcome = ""
         self.token = secrets.token_urlsafe()
+
+    def actor(self):
+        actor = USERS[self.user]
+        if self.revoked and actor.subject == REVIEWER.subject:
+            return replace(actor, grants=frozenset())
+        return actor
 
     def act(self, form):
         if form.get("token") != self.token:
@@ -38,7 +45,7 @@ class Demo:
         elif action == "reset":
             self.__init__(self.fixture)
         else:
-            actor = USERS[self.user]
+            actor = self.actor()
             docs = self.docs
             evidence = retrieve(docs, self.queue.case, actor)
             if not evidence or self.outcome:
@@ -46,6 +53,9 @@ class Demo:
             if action == "propose" and self.proposal is None:
                 self.proposal = propose(self.queue.case, docs, actor)
                 self.history.append(f"{actor.name} proposed {self.proposal.destination} using {evidence['id']} v{evidence['version']} under {actor.tenant}/{evidence['group']} access.")
+            elif action == "revoke" and self.proposal and actor.subject == REVIEWER.subject:
+                self.revoked = True
+                self.history.append("Simulated grant revocation: North reviewer lost case access.")
             elif action == "update" and self.proposal and not self.updated and self.user == "North reviewer":
                 evidence["version"] += 1
                 self.updated = True
@@ -72,12 +82,12 @@ class Demo:
         options = "".join(f'<option{" selected" if name == self.user else ""}>{name}</option>' for name in USERS)
         switch = form(f'<label>Demo identity <select name="user">{options}</select></label> ' + button("switch", "Switch user"))
         reset = form(button("reset", "Restart demo"))
-        actor = USERS[self.user]
+        actor = self.actor()
         case = self.queue.case
         try:
             doc = retrieve(self.docs, case, actor)
         except PermissionError:
-            body = "<article><h2>Case access denied</h2><p>This case belongs to a different tenant.</p></article>"
+            body = "<article><h2>Case access denied</h2><p>Your current identity has no access to this case.</p></article>"
         else:
             citation = (f'<details><summary>{escape(doc["id"])} · version {doc["version"]}</summary>'
                         f'<blockquote>{escape(doc["text"])}</blockquote>Access group · {escape(doc["group"])}</details>'
@@ -85,6 +95,7 @@ class Demo:
             controls = ""
             if not self.outcome and self.proposal and "approve" in actor.grants:
                 controls = form(button("approve", "Approve action") + button("reject", "Reject"))
+                controls += form(button("revoke", "Simulate reviewer access revocation"))
                 if not self.updated:
                     controls += form(button("update", "Simulate source update"))
             elif not self.proposal and doc and "propose" in actor.grants:
@@ -108,12 +119,12 @@ class Demo:
         return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Workflow review desk</title><link rel="stylesheet" href="/style.css"><main><header><div><small>SOFTWARE FACTORY AI PLAYBOOK</small>
 <h1>Workflow review desk</h1></div>{reset}</header><aside>{switch}<span>Synthetic data · local session</span></aside>
-<p role="status">{escape(message)}</p>{body}</main></html>"""
+<p><a href="factory.html">Walk through a software release</a></p><p role="status">{escape(message)}</p>{body}</main></html>"""
 
 
 def save(db, demo):
     state = dict(fixture=demo.fixture, docs=demo.docs, case=demo.queue.case, user=demo.user,
-                 outcome=demo.outcome, history=demo.history, updated=demo.updated,
+                 outcome=demo.outcome, history=demo.history, updated=demo.updated, revoked=demo.revoked,
                  proposal=asdict(demo.proposal) if demo.proposal else None,
                  receipts=[[asdict(key), value] for key, value in demo.queue.receipts.items()])
     with db:
@@ -129,6 +140,7 @@ def restore(db, fixture):
     demo = Demo(state["fixture"])
     demo.docs, demo.user, demo.history = state["docs"], state["user"], state["history"]
     demo.updated, demo.outcome = state["updated"], state["outcome"]
+    demo.revoked = state.get("revoked", False)
     demo.queue.case = state["case"]
     demo.queue.receipts = {Proposal(**key): value for key, value in state["receipts"]}
     demo.proposal = Proposal(**state["proposal"]) if state["proposal"] else None
@@ -150,6 +162,8 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(200, self.server.demo.page(), "text/html")
         elif self.path == "/style.css":
             self.respond(200, (ROOT / "web_demo.css").read_text(), "text/css")
+        elif self.path == "/factory.html":
+            self.respond(200, (ROOT / "docs/factory.html").read_text(encoding="utf-8"), "text/html")
         else:
             self.send_error(404)
 

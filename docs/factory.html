@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release walkthrough · Software Factory AI Playbook</title><link rel="stylesheet" href="style.css">
+<style>nav{display:flex;gap:12px;flex-wrap:wrap}nav span{color:#50665d}nav strong{border-bottom:2px solid #165548}article{max-width:760px}button{margin-left:0}dt{font-weight:700;margin-top:.7rem}dd{margin-left:0}</style></head>
+<body><main><header><div><small>SOFTWARE FACTORY AI PLAYBOOK</small><h1>Release walkthrough</h1></div><a href="./">Workflow review desk</a></header>
+<p>Change request SF-17 · Expire pending approvals after 15 minutes. This guided simulation uses the acceptance cases exercised by the Python tests in CI.</p>
+<nav aria-label="Release progress" id="progress"></nav><article aria-live="polite"><h2 id="title" tabindex="-1"></h2><div id="content"></div><div id="controls"></div></article></main>
+<script>
+const stages = ["Brief", "Agent tasks", "QA", "Human approval", "Release"];
+const details = [
+  ["An operator reports a delayed approval", "A reviewer opens C-17, leaves for a meeting, and returns to an old proposal. The operator wants a fresh decision after the approval window closes.",
+   "Acceptance criteria", "Permit a current proposal before the deadline. At or after 15 minutes, block a new write and request a fresh proposal. Preserve the receipt for an already completed action."],
+  ["Assign the change", "The coordinator splits the brief into two tasks and names an independent verifier.",
+   "Runtime agent", "Stamp each new proposal with a deadline and enforce it in the shared decision operation so CLI and browser callers follow the same rule.",
+   "Verification agent", "Exercise the exact deadline and the retry of a completed action after time and evidence change. Record the write count in both cases."],
+  ["Inspect QA evidence", "Replay the acceptance examples. These are illustrated outcomes. The linked regression tests and CI run provide executable evidence."],
+  ["Review the release candidate", "You are the simulated release owner. Check the deadline behavior, receipt recovery and remaining scope before deciding. Returning the change sends it back to QA.",
+   "Scope", "The change affects the synthetic local review desk. The public desk is a pre-generated walkthrough."],
+  ["Release recorded", "SF-17 is marked released in this browser walkthrough. The release record ties the original brief to its QA evidence and your approval.",
+   "Release evidence", "The boundary case produced zero writes. The retry returned the original receipt. Open the review desk to follow the business case handled by the released workflow."]
+];
+let step=0, checked=false, returned=false;
+const byId=id=>document.getElementById(id);
+function button(label,handler){const b=document.createElement("button");b.textContent=label;b.onclick=handler;byId("controls").append(b);}
+function render(){
+  byId("progress").innerHTML=stages.map((s,i)=>i===step?"<strong aria-current='step'>"+s+"</strong>":"<span>"+s+"</span>").join(" → ");
+  const [title,summary,...fields]=details[step];byId("title").textContent=title;
+  let body="<p>"+summary+"</p><dl>";
+  for(let i=0;i<fields.length;i+=2)body+="<dt>"+fields[i]+"</dt><dd>"+fields[i+1]+"</dd>";
+  body+="</dl>";
+  if(step===2 && returned)body+="<p>Release owner requested another QA review.</p>";
+  if(step===2 && checked)body+="<ul><li>Fresh proposal at 15:00 elapsed → expired, 0 writes.</li><li>Completed proposal retried after expiry and a source update → ACK-1, 1 total write.</li></ul><a href='https://github.com/manishklach/Software-Factory-AI-Playbook/blob/main/test_workflow_demo.py'>Inspect regression tests</a> · <a href='https://github.com/manishklach/Software-Factory-AI-Playbook/actions/workflows/pages.yml'>View deployment checks</a>";
+  byId("content").innerHTML=body;byId("controls").replaceChildren();
+  function go(next){step=next;render();byId("title").focus();}
+  if(step===2 && !checked)button("Show QA results",()=>{checked=true;render();});
+  else if(step<4)button(["Accept brief","Submit tasks for QA","Request release approval","Approve simulated release"][step],()=>go(step+1));
+  if(step===3)button("Return to QA",()=>{checked=false;returned=true;go(2);});
+  if(step===4)button("Restart walkthrough",()=>{checked=false;returned=false;go(0);});
+}
+render();
+</script></body></html>

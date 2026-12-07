@@ -13,7 +13,7 @@ def filename(demo):
     stage = "pending" if demo.proposal else "initial"
     if demo.outcome:
         stage = "approved" if demo.queue.receipts else "rejected"
-    if demo.updated:
+    if demo.updated or demo.revoked:
         stage += "-" + hashlib.sha256(json.dumps(demo.history).encode()).hexdigest()[:10]
     if stage == "initial" and demo.user == "North operator":
         return "index.html"
@@ -22,6 +22,7 @@ def filename(demo):
 
 def export(output):
     output.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / "docs" / "factory.html", output / "factory.html")
     shutil.copyfile(ROOT / "docs" / "fleet.html", output / "fleet.html")
     shutil.copyfile(ROOT / "web_demo.css", output / "style.css")
     pending = [Demo(json.loads((ROOT / "demo_fixture.json").read_text()))]
