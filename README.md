@@ -18,6 +18,16 @@ Follow the [step-by-step enterprise implementation guide](IMPLEMENTATION.md) for
 
 ## Run the synthetic MVP
 
+### End-to-end portfolio demo
+
+Run `python workflow_demo.py` with Python 3.10+ and type `approve` or `reject` after inspecting the cited guidance and proposed queue change. For unattended runs use `python workflow_demo.py --decision approve` or `--decision reject`. Each run starts fresh in memory. Run `python -B -m unittest test_workflow_demo` for the access, approval, stale-version and retry checks.
+
+Case C-17 retrieves a passage by keyword after tenant and group filtering. A deterministic extractive answer cites the passage that supplies the proposed route. The delegated agent can propose actions; an independent simulated reviewer can authorize the mock queue update. Approval produces one receipt and prints a pilot projection from synthetic timing and cost inputs. Rejection leaves the case in intake. Edit [the fixture](demo_fixture.json) to change the corpus, case or economic assumptions.
+
+The example uses fixed local identities, structured policy passages and an in-memory connector. Its ROI is illustrative, independent of script runtime. The [implementation guide](IMPLEMENTATION.md) describes identity verification, durable approvals, external connectors and live pilot measurement for a deployment.
+
+### Original routing baseline
+
 Requires Python 3.10+ and its standard library. From the repository root:
 
 ```sh

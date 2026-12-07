@@ -1,0 +1,53 @@
+{
+  "case": {
+    "id": "C-17",
+    "tenant": "north",
+    "version": 1,
+    "queue": "intake",
+    "query": "specialist review"
+  },
+  "documents": [
+    {
+      "id": "GUIDE-N",
+      "version": 3,
+      "tenant": "north",
+      "group": "casework",
+      "text": "Cases requiring specialist review go to the specialist queue.",
+      "route": "specialist"
+    },
+    {
+      "id": "GUIDE-S",
+      "version": 2,
+      "tenant": "south",
+      "group": "casework",
+      "text": "Specialist review requests go to regional operations.",
+      "route": "regional"
+    },
+    {
+      "id": "GUIDE-R",
+      "version": 1,
+      "tenant": "north",
+      "group": "restricted",
+      "text": "Restricted specialist review requests go to the restricted team.",
+      "route": "restricted"
+    }
+  ],
+  "pilot": {
+    "monthly_eligible": 600,
+    "assisted_share": 0.5,
+    "baseline_minutes": [
+      11,
+      12,
+      13
+    ],
+    "assisted_minutes": [
+      7,
+      8,
+      9
+    ],
+    "hourly_rate": 40,
+    "setup_cost": 1200,
+    "monthly_cost": 100,
+    "assumed_monthly_avoided_spend": 300
+  }
+}
