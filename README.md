@@ -20,6 +20,8 @@ Follow the [step-by-step enterprise implementation guide](IMPLEMENTATION.md) for
 
 ### End-to-end portfolio demo
 
+**Browser walkthrough.** Run `python web_demo.py` and open [the local review desk](http://127.0.0.1:8000/). As North operator, expand the evidence citation and choose **Propose routing**. Switch to South operator to demonstrate tenant isolation, then switch to North reviewer to approve or reject. Approval displays the mock receipt, queue change, write count and projected ROI. Restart the demo to try the other outcome. The local server shares one in-memory presenter session across tabs. Identity switching simulates authentication. Stop with Ctrl+C or select another port with `--port 8001`.
+
 Run `python workflow_demo.py` with Python 3.10+ and type `approve` or `reject` after inspecting the cited guidance and proposed queue change. For unattended runs use `python workflow_demo.py --decision approve` or `--decision reject`. Each run starts fresh in memory. Run `python -B -m unittest test_workflow_demo` for the access, approval, stale-version and retry checks.
 
 Case C-17 retrieves a passage by keyword after tenant and group filtering. A deterministic extractive answer cites the passage that supplies the proposed route. The delegated agent can propose actions; an independent simulated reviewer can authorize the mock queue update. Approval produces one receipt and prints a pilot projection from synthetic timing and cost inputs. Rejection leaves the case in intake. Edit [the fixture](demo_fixture.json) to change the corpus, case or economic assumptions.

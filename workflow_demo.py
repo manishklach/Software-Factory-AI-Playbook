@@ -74,11 +74,16 @@ class MockQueue:
         return receipt
 
 
-def report(pilot):
+def projection(pilot):
     minutes = mean(pilot["baseline_minutes"]) - mean(pilot["assisted_minutes"])
     hours = pilot["monthly_eligible"] * pilot["assisted_share"] * minutes / 60
     cost = pilot["setup_cost"] + 12 * pilot["monthly_cost"]
     benefit = 12 * pilot["assumed_monthly_avoided_spend"]
+    return hours, cost, benefit
+
+
+def report(pilot):
+    hours, cost, benefit = projection(pilot)
     print(f'Synthetic projection: {hours:g} capacity hours/month, valued at {hours * pilot["hourly_rate"]:g}.')
     print(f'12-month cash ROI using assumed avoided spend: {(benefit - cost) / cost:.0%}.')
 

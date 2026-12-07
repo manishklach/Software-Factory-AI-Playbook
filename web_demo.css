@@ -1,0 +1,20 @@
+:root { font: 16px/1.55 "Segoe UI", sans-serif; color: #193436; background: #edf2ef; }
+* { box-sizing: border-box; }
+main { max-width: 1020px; margin: 5vh auto; padding: 20px; }
+header, aside { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+h1, h2, h3, p { margin: .45em 0; }
+h1 { font: 500 clamp(2.3rem, 6vw, 4.4rem)/1.1 Georgia, serif; letter-spacing: -.05em; }
+small { letter-spacing: .14em; font-weight: 700; font-size: .75rem; color: #35675e; }
+aside, article { border: 1px solid #bacbc4; border-radius: 12px; padding: 22px; }
+aside { margin-top: 24px; background: #dce8e1; }
+aside span { font-size: .85rem; }
+article { background: #fffef9; margin-top: 14px; }
+section { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+button, select { font: inherit; border-radius: 6px; padding: 7px 12px; margin: 3px; }
+button { background: #165548; color: white; border: 1px solid #165548; cursor: pointer; }
+button[value=reset], button[value=reject] { color: #194d43; background: white; }
+summary { cursor: pointer; color: #165548; font-weight: 650; }
+details { padding: 12px 16px; background: #eff4ef; border-radius: 6px; }
+blockquote { border-left: 3px solid #599785; margin: 12px 0; padding-left: 14px; }
+.metric { font: 3rem Georgia, serif; color: #165548; }
+@media(max-width: 620px) { section { grid-template-columns: 1fr; gap: 0; } main { margin: 0 auto; } }
