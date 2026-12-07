@@ -7,6 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from web_demo import Demo, ROOT, USERS
+from conformance import walkthrough
 
 
 def filename(demo):
@@ -22,6 +23,7 @@ def filename(demo):
 
 def export(output):
     output.mkdir(exist_ok=True)
+    (output / "conformance.html").write_text(walkthrough(), encoding="utf-8")
     shutil.copyfile(ROOT / "rag.js", output / "rag.js")
     shutil.copyfile(ROOT / "docs" / "factory.html", output / "factory.html")
     shutil.copyfile(ROOT / "docs" / "fleet.html", output / "fleet.html")

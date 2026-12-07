@@ -10,6 +10,8 @@ on:
       - 'benchmark.py'
       - 'docs/fleet.html'
       - 'docs/factory.html'
+      - 'docs/conformance.html'
+      - 'conformance*'
       - 'web_demo.*'
       - 'rag.*'
       - 'workflow_demo.py'

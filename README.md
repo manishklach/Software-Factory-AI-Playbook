@@ -1,5 +1,9 @@
 # Software Factory AI Playbook
 
+**[Trace a lost acknowledgement](https://manishklach.github.io/Software-Factory-AI-Playbook/conformance.html)** · Follow the same approved change through two adapters. SQLite can recover its receipt by operation key. The legacy target commits the change and loses the reply. With no lookup or deduplication, the coordinator stops for reconciliation. Restart and retry show one dispatch and one observed effect.
+
+Run `python conformance.py` to check the bundled adapters, or plug a sandbox driver into the versioned JSON contract. The suite covers independent approval, grant, expiry, source and target changes, repeat delivery and uncertain outcomes. [Driver protocol and reproduction](docs/conformance.md) · [Test vectors](conformance-v1.json)
+
 **[Follow a request from brief to release](https://manishklach.github.io/Software-Factory-AI-Playbook/factory.html)** · SF-17 asks for a 15-minute approval window on case C-17. The interactive walkthrough simulates the delivery process. The local Python runtime enforces the resulting rule.
 
 | Stage | What you follow |

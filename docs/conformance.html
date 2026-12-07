@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>Reconcile a lost acknowledgement</title></head>
+<body><main><header><div><small>ADAPTER CONFORMANCE / C-17</small><h1>One write. No reply.</h1></div><a href="./">Review desk</a></header>
+<p>An independent reviewer approved routing C-17 to the specialist queue. The target accepts the write, then its reply disappears. Follow the recorded test one step at a time.</p>
+<article><label>Target <select id="profile"><option value="opaque">Legacy service · no operation lookup</option><option value="lookup">SQLite · lookup by operation key</option></select></label>
+<h2 id="state"></h2><div aria-live="polite" id="detail"></div><button id="next"></button></article>
+<p>Target effects are visible to the test observer. The workflow can establish success only from a receipt or authoritative lookup. These synthetic results come from the suite run used to render this page.</p></main>
+<script type="application/json" id="report">REPORT_JSON</script>
+<script>
+const report=JSON.parse(document.querySelector("#report").textContent);
+const profile=document.querySelector("#profile"), next=document.querySelector("#next");
+let position=-1;
+function render(){
+ const run=report[profile.value].find(row=>row.id==="lost-ack");
+ const obs=run.observations[position];
+ document.querySelector("#state").textContent=obs ? (obs.state==="completed"?"Completed":"Stopped for reconciliation") : "Ready to dispatch";
+ let description="Approved revision 1 · GUIDE-N v3 · destination: specialist.";
+ if(obs){
+   description=position===0 ? run.trace.filter(line=>!line.startsWith("Reopened")).join(". ") :
+      (position===1 ? "Reopened the journal. The recorded state survived." : "Retry read the existing operation. No second dispatch occurred.");
+   description+=" Target calls: "+run.calls+". Observed effects: "+run.effects+". Receipt: "+(obs.receipt || "unknown")+".";
+   if(obs.state==="reconciliation")description+=" The integration owner must verify the target history before resolving this case.";
+ }
+ document.querySelector("#detail").textContent=description;
+ next.textContent=["Dispatch and lose reply","Restart coordinator","Retry same operation","Start again"][position+1];
+}
+profile.onchange=()=>{position=-1;render()};next.onclick=()=>{position=position===2?-1:position+1;render()};render();
+</script></body></html>

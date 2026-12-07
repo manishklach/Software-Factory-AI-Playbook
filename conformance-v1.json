@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "clock": 1900000000,
+  "proposal": {
+    "case_id": "C-17",
+    "case_version": 1,
+    "source": "GUIDE-N",
+    "source_version": 3,
+    "destination": "specialist",
+    "proposer": "north/op-1",
+    "expires_at": 1900000900,
+    "revision": 1
+  },
+  "scenarios": [
+    {
+      "id": "approved",
+      "context": {},
+      "steps": [
+        "dispatch",
+        "retry"
+      ],
+      "expect": {
+        "states": [
+          "completed",
+          "completed"
+        ],
+        "calls": 1,
+        "effects": 1
+      }
+    },
+    {
+      "id": "self-approval",
+      "context": {
+        "reviewer": "north/op-1"
+      },
+      "steps": [
+        "dispatch"
+      ],
+      "expect": {
+        "states": [
+          "denied"
+        ],
+        "calls": 0,
+        "effects": 0
+      }
+    },
+    {
+      "id": "missing-grant",
+      "context": {
+        "grant": false
+      },
+      "steps": [
+        "dispatch"
+      ],
+      "expect": {
+        "states": [
+          "denied"
+        ],
+        "calls": 0,
+        "effects": 0
+      }
+    },
+    {
+      "id": "expired",
+      "context": {
+        "elapsed": 900
+      },
+      "steps": [
+        "dispatch"
+      ],
+      "expect": {
+        "states": [
+          "denied"
+        ],
+        "calls": 0,
+        "effects": 0
+      }
+    },
+    {
+      "id": "stale-source",
+      "context": {
+        "source_version": 4
+      },
+      "steps": [
+        "dispatch"
+      ],
+      "expect": {
+        "states": [
+          "denied"
+        ],
+        "calls": 0,
+        "effects": 0
+      }
+    },
+    {
+      "id": "changed-target",
+      "context": {
+        "destination": "restricted"
+      },
+      "steps": [
+        "dispatch"
+      ],
+      "expect": {
+        "states": [
+          "denied"
+        ],
+        "calls": 0,
+        "effects": 0
+      }
+    },
+    {
+      "id": "changed-case",
+      "context": {
+        "case_version": 2
+      },
+      "steps": [
+        "dispatch"
+      ],
+      "expect": {
+        "states": [
+          "denied"
+        ],
+        "calls": 0,
+        "effects": 0
+      }
+    },
+    {
+      "id": "lost-ack",
+      "context": {
+        "drop_ack": true
+      },
+      "steps": [
+        "dispatch",
+        "restart",
+        "retry"
+      ],
+      "expect": {
+        "states": {
+          "lookup": [
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "opaque": [
+            "reconciliation",
+            "reconciliation",
+            "reconciliation"
+          ]
+        },
+        "calls": 1,
+        "effects": 1
+      }
+    },
+    {
+      "id": "pending",
+      "context": {
+        "decision": "pending"
+      },
+      "steps": [
+        "dispatch"
+      ],
+      "expect": {
+        "states": [
+          "denied"
+        ],
+        "calls": 0,
+        "effects": 0
+      }
+    },
+    {
+      "id": "rejected",
+      "context": {
+        "decision": "rejected"
+      },
+      "steps": [
+        "dispatch"
+      ],
+      "expect": {
+        "states": [
+          "denied"
+        ],
+        "calls": 0,
+        "effects": 0
+      }
+    }
+  ]
+}

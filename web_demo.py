@@ -134,7 +134,7 @@ class Demo:
         return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Workflow review desk</title><link rel="stylesheet" href="/style.css"><main><header><div><small>SOFTWARE FACTORY AI PLAYBOOK</small>
 <h1>Workflow review desk</h1></div>{reset}</header><aside>{switch}<span>Synthetic data · local session</span></aside>
-<p><a href="factory.html">Walk through a software release</a></p><p role="status">{escape(message)}</p>{body}{panel}</main></html>"""
+<p><a href="factory.html">Walk through a software release</a> · <a href="conformance.html">Trace a lost acknowledgement</a></p><p role="status">{escape(message)}</p>{body}{panel}</main></html>"""
 
 
 def snapshot(demo):
@@ -214,6 +214,9 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(200, (ROOT / "web_demo.css").read_text(), "text/css")
         elif self.path == "/factory.html":
             self.respond(200, (ROOT / "docs/factory.html").read_text(encoding="utf-8"), "text/html")
+        elif self.path == "/conformance.html":
+            from conformance import walkthrough
+            self.respond(200, walkthrough(), "text/html")
         elif self.path == "/rag.js":
             self.respond(200, (ROOT / "rag.js").read_text(encoding="utf-8"), "text/javascript")
         else:

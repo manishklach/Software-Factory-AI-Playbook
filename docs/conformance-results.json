@@ -1,0 +1,330 @@
+{
+  "lookup": [
+    {
+      "id": "approved",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "completed",
+          "receipt": "ACK/route/C-17/revision-1"
+        },
+        {
+          "step": "retry",
+          "state": "completed",
+          "receipt": "ACK/route/C-17/revision-1"
+        }
+      ],
+      "calls": 1,
+      "effects": 1,
+      "trace": [
+        "Dispatched the approved revision"
+      ]
+    },
+    {
+      "id": "self-approval",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "missing-grant",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "expired",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "stale-source",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "changed-target",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "changed-case",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "lost-ack",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "completed",
+          "receipt": "ACK/route/C-17/revision-1"
+        },
+        {
+          "step": "restart",
+          "state": "completed",
+          "receipt": "ACK/route/C-17/revision-1"
+        },
+        {
+          "step": "retry",
+          "state": "completed",
+          "receipt": "ACK/route/C-17/revision-1"
+        }
+      ],
+      "calls": 1,
+      "effects": 1,
+      "trace": [
+        "Dispatched the approved revision",
+        "Target committed; transport discarded the acknowledgement",
+        "Recovered receipt by operation key",
+        "Reopened the workflow journal"
+      ]
+    },
+    {
+      "id": "pending",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "rejected",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    }
+  ],
+  "opaque": [
+    {
+      "id": "approved",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "completed",
+          "receipt": "LEGACY-1"
+        },
+        {
+          "step": "retry",
+          "state": "completed",
+          "receipt": "LEGACY-1"
+        }
+      ],
+      "calls": 1,
+      "effects": 1,
+      "trace": [
+        "Dispatched the approved revision"
+      ]
+    },
+    {
+      "id": "self-approval",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "missing-grant",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "expired",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "stale-source",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "changed-target",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "changed-case",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "lost-ack",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "reconciliation",
+          "receipt": null
+        },
+        {
+          "step": "restart",
+          "state": "reconciliation",
+          "receipt": null
+        },
+        {
+          "step": "retry",
+          "state": "reconciliation",
+          "receipt": null
+        }
+      ],
+      "calls": 1,
+      "effects": 1,
+      "trace": [
+        "Dispatched the approved revision",
+        "Target committed; transport discarded the acknowledgement",
+        "Outcome unknown. Assign to the integration owner; automatic dispatch stopped",
+        "Reopened the workflow journal"
+      ]
+    },
+    {
+      "id": "pending",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    },
+    {
+      "id": "rejected",
+      "passed": true,
+      "observations": [
+        {
+          "step": "dispatch",
+          "state": "denied",
+          "receipt": null
+        }
+      ],
+      "calls": 0,
+      "effects": 0,
+      "trace": []
+    }
+  ]
+}
