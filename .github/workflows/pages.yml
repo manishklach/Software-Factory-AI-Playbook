@@ -7,6 +7,7 @@ on:
       - 'docs/fleet.html'
       - 'docs/factory.html'
       - 'web_demo.*'
+      - 'rag.*'
       - 'workflow_demo.py'
       - 'test_*.py'
       - 'demo_fixture.json'

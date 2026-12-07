@@ -10,7 +10,19 @@
 | Human approval | Review the candidate and approve its simulated release or return it to QA. |
 | Release | Inspect the release record, then open the review desk to exercise the business workflow. |
 
-**Demo scope.** Retrieval requires all query terms to occur in an authorized fixture passage and returns its text deterministically. The demo uses no LLM or embedding service. The local server shares one presenter session; the form token detects a stale view. All identities and controls are synthetic. The fleet's 4,096 slots are a proposed capacity target awaiting a load benchmark.
+### Ask a question with permission-aware RAG
+
+Open the [workflow review desk](https://manishklach.github.io/Software-Factory-AI-Playbook/), find **Ask the knowledge base**, and ask “Where do specialist review requests go?” North operator sees GUIDE-N v3. Switch to South operator and ask again for GUIDE-S v2. South can read its own policy even though it cannot open North's C-17. Use the revocation scenario to see a reviewer lose access.
+
+| Mode | Where it runs | What it returns |
+| --- | --- | --- |
+| Offline passage search (default) | Browser, with the synthetic passages available to the selected identity | The best keyword match and its versioned source. No model or API key needed. |
+| On-device LLM | Supported browsers with the Prompt API, including the public Pages walkthrough | A generated answer plus the exact cited passage. The browser may download a model on first use. [Browser requirements](https://developer.chrome.com/docs/ai/prompt-api) |
+| Server LLM (OpenAI) | Local Python desk with an API key and a Responses-compatible model | The question and permitted excerpts go to the provider for a fresh, stateless answer. |
+
+For the server option install `python -m pip install "openai>=2,<3"`, configure `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment, and run `python web_demo.py`. Select **Server LLM (OpenAI)** when asking. Requests may incur provider charges. Offline mode keeps the original standard-library setup.
+
+Tenant, group and read grants filter the tiny corpus before a model receives it. Both LLM paths validate the returned source ID and exact supporting sentence against permitted excerpts. Inspect that quote to judge whether it supports the generated interpretation. Answers are transient. Pages simulates identity through public fixture screens; the Python desk selects evidence server-side and shares one local presenter session. The token detects stale views. The 4,096-slot architecture is an unbenchmarked target.
 
 **Try mid-session revocation.** Propose routing, switch to North reviewer, then select **Simulate reviewer access revocation**. The citation and history disappear and the current reviewer loses approval access. Restart the demo to restore fixture grants. Pending local proposals expire after 15 minutes, including time spent offline. Older pending proposals without a deadline require a fresh proposal. Hosted Pages serves static walkthroughs; the Python tests exercise wall-clock expiry and authorized receipt recovery.
 

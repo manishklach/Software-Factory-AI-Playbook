@@ -1,6 +1,8 @@
 """Single-presenter synthetic demo. Start with python web_demo.py."""
 import argparse
 import json
+import os
+from rag import sources, ask_openai
 import secrets
 import sqlite3
 from copy import deepcopy
@@ -116,10 +118,20 @@ class Demo:
 <article><small>PILOT ECONOMICS</small><h2>ROI projection</h2>{roi}</article></section>"""
             entries = "".join(f"<li>{escape(event)}</li>" for event in self.history)
             body += "<article><h2>Decision history</h2>" + (f"<ol>{entries}</ol>" if entries else "<p>Awaiting the first proposal.</p>") + "</article>"
+        excerpts = json.dumps(sources(self.docs, actor)).replace("<", "\\u003c")
+        server_disabled = "" if os.getenv("OPENAI_API_KEY") and os.getenv("OPENAI_MODEL") else " disabled"
+        panel = f"""<article id="rag" data-server="true"><h2>Ask the knowledge base</h2>
+<p>Search passages available to {escape(self.user)} across this tenant's knowledge base.</p>
+<label>Question <input maxlength="500" value="Where do specialist review requests go?"></label>
+<label>Answer mode <select><option value="offline">Offline passage search</option>
+<option value="browser">On-device LLM (supported browsers)</option>
+<option value="server"{server_disabled}>Server LLM (OpenAI)</option></select></label>
+<button type="button">Ask question</button><p><output aria-live="polite"></output></p>
+<script type="application/json">{excerpts}</script></article><script src="rag.js" defer></script>"""
         return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Workflow review desk</title><link rel="stylesheet" href="/style.css"><main><header><div><small>SOFTWARE FACTORY AI PLAYBOOK</small>
 <h1>Workflow review desk</h1></div>{reset}</header><aside>{switch}<span>Synthetic data · local session</span></aside>
-<p><a href="factory.html">Walk through a software release</a></p><p role="status">{escape(message)}</p>{body}</main></html>"""
+<p><a href="factory.html">Walk through a software release</a></p><p role="status">{escape(message)}</p>{body}{panel}</main></html>"""
 
 
 def save(db, demo):
@@ -164,10 +176,35 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(200, (ROOT / "web_demo.css").read_text(), "text/css")
         elif self.path == "/factory.html":
             self.respond(200, (ROOT / "docs/factory.html").read_text(encoding="utf-8"), "text/html")
+        elif self.path == "/rag.js":
+            self.respond(200, (ROOT / "rag.js").read_text(encoding="utf-8"), "text/javascript")
         else:
             self.send_error(404)
 
     def do_POST(self):
+        if self.path == "/ask":
+            demo = self.server.demo
+            try:
+                size = int(self.headers.get("Content-Length", 0))
+                if not 0 < size <= 4096:
+                    return self.send_error(400)
+                data = json.loads(self.rfile.read(size))
+                if not isinstance(data, dict) or data.get("token") != demo.token:
+                    return self.send_error(409)
+                question = data.get("question")
+                if not isinstance(question, str) or not 0 < len(question.strip()) <= 500:
+                    return self.send_error(400)
+            except (ValueError, UnicodeError):
+                return self.send_error(400)
+            if not (os.getenv("OPENAI_API_KEY") and os.getenv("OPENAI_MODEL")):
+                return self.send_error(503)
+            try:
+                from openai import OpenAI
+                doc = ask_openai(question, demo.docs, demo.actor(), os.environ["OPENAI_MODEL"],
+                                 OpenAI(timeout=30, max_retries=0))
+            except Exception:
+                return self.send_error(502, "Model response unavailable")
+            return self.respond(200, json.dumps({"source": doc}), "application/json")
         if self.path != "/":
             return self.send_error(404)
         fields = parse_qs(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode())

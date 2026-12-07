@@ -22,6 +22,7 @@ def filename(demo):
 
 def export(output):
     output.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / "rag.js", output / "rag.js")
     shutil.copyfile(ROOT / "docs" / "factory.html", output / "factory.html")
     shutil.copyfile(ROOT / "docs" / "fleet.html", output / "fleet.html")
     shutil.copyfile(ROOT / "web_demo.css", output / "style.css")
@@ -34,6 +35,7 @@ def export(output):
             continue
         visited.add(name)
         page = demo.page().replace('href="/style.css"', 'href="style.css"')
+        page = page.replace('data-server="true"', 'data-server="false"')
         page = page.replace("Synthetic data · local session", "Synthetic data · simulated identities")
         page = page.replace("</main>", '<p><a href="fleet.html">Explore the 4,096-slot fleet architecture</a></p></main>')
         transitions = {}
