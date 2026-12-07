@@ -1,0 +1,47 @@
+{
+  "policy": {
+    "required": [
+      "request",
+      "reference"
+    ],
+    "routes": {
+      "missing": "collect_evidence",
+      "conflict": "manual_review",
+      "ready": "ready_for_review"
+    }
+  },
+  "cases": [
+    {
+      "id": "A",
+      "evidence": {
+        "request": "REQ-1",
+        "reference": "REF-1"
+      },
+      "conflict": false,
+      "expected": "ready_for_review"
+    },
+    {
+      "id": "B",
+      "evidence": {
+        "request": "REQ-2"
+      },
+      "conflict": false,
+      "expected": "collect_evidence"
+    },
+    {
+      "id": "C",
+      "evidence": {
+        "request": "REQ-3",
+        "reference": "REF-3"
+      },
+      "conflict": true,
+      "expected": "manual_review"
+    },
+    {
+      "id": "D",
+      "evidence": {},
+      "conflict": true,
+      "expected": "collect_evidence"
+    }
+  ]
+}
