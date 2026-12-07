@@ -1,4 +1,4 @@
-# Forward Deployed Engineering Workflow Playbook
+# Enterprise AI Implementation Playbook
 
 A reusable build plan for turning an enterprise workflow into a measured AI pilot. Choose the industry, operator, and business outcome during discovery. Start with one decision that recurs often enough to evaluate. Keep the evidence contract, replay method, approval boundary, and handover procedure reusable across projects.
 
