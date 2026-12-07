@@ -22,6 +22,7 @@ def filename(demo):
 
 def export(output):
     output.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / "docs" / "fleet.html", output / "fleet.html")
     shutil.copyfile(ROOT / "web_demo.css", output / "style.css")
     pending = [Demo(json.loads((ROOT / "demo_fixture.json").read_text()))]
     visited = set()
@@ -33,6 +34,7 @@ def export(output):
         visited.add(name)
         page = demo.page().replace('href="/style.css"', 'href="style.css"')
         page = page.replace("Synthetic data · local session", "Synthetic data · simulated identities")
+        page = page.replace("</main>", '<p><a href="fleet.html">Explore the 4,096-slot fleet architecture</a></p></main>')
         transitions = {}
 
         def add(action, user=None):

@@ -1,5 +1,9 @@
 # Enterprise AI Implementation Playbook
 
+[![Reference fleet architecture with eight cells and 4,096 concurrent agent slots](docs/fleet.png)](https://manishklach.github.io/enterprise-ai-implementation-playbook/fleet.html)
+
+[Explore the fleet layout](https://manishklach.github.io/enterprise-ai-implementation-playbook/fleet.html) · [MIT License](LICENSE)
+
 **[Try the live workflow demo](https://manishklach.github.io/enterprise-ai-implementation-playbook/)** · No installation or sign-in required. Open the cited evidence, propose a route, switch to South operator to see tenant isolation, then switch to North reviewer to approve or reject. Approval reveals the projected ROI.
 
 The hosted walkthrough serves interactive screens generated from the local Python demo and its public synthetic fixture. Identity switching simulates enterprise permissions. Each visitor navigates independently, and Restart demo returns to intake.

@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'build_pages.py'
+      - 'docs/fleet.html'
       - 'web_demo.*'
       - 'workflow_demo.py'
       - 'test_*.py'
