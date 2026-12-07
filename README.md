@@ -17,7 +17,7 @@ Open the [workflow review desk](https://manishklach.github.io/Software-Factory-A
 | Mode | Where it runs | What it returns |
 | --- | --- | --- |
 | Offline passage search (default) | Browser, with the synthetic passages available to the selected identity | The best keyword match and its versioned source. No model or API key needed. |
-| On-device LLM | Supported browsers with the Prompt API, including the public Pages walkthrough | A generated answer plus the exact cited passage. The browser may download a model on first use. [Browser requirements](https://developer.chrome.com/docs/ai/prompt-api) |
+| Browser LLM · FLAN-T5 Small | Live Pages and local desk in modern browsers using CPU WebAssembly. No key, WebGPU, or built-in AI required. | First use downloads the runtime and quantized model. It generates a short answer from the retrieved passage. The demo displays it only if the answer occurs in that passage, alongside its citation. [Model card](https://huggingface.co/Xenova/flan-t5-small) |
 | Server LLM (OpenAI) | Local Python desk with an API key and a Responses-compatible model | The question and permitted excerpts go to the provider for a fresh, stateless answer. |
 
 For the server option install `python -m pip install "openai>=2,<3"`, configure `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment, and run `python web_demo.py`. Select **Server LLM (OpenAI)** when asking. Requests may incur provider charges. Offline mode keeps the original standard-library setup.

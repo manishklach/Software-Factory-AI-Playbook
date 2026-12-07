@@ -124,7 +124,7 @@ class Demo:
 <p>Search passages available to {escape(self.user)} across this tenant's knowledge base.</p>
 <label>Question <input maxlength="500" value="Where do specialist review requests go?"></label>
 <label>Answer mode <select><option value="offline">Offline passage search</option>
-<option value="browser">On-device LLM (supported browsers)</option>
+<option value="browser">Browser LLM · FLAN-T5 Small (first-use download)</option>
 <option value="server"{server_disabled}>Server LLM (OpenAI)</option></select></label>
 <button type="button">Ask question</button><p><output aria-live="polite"></output></p>
 <script type="application/json">{excerpts}</script></article><script src="rag.js" defer></script>"""
