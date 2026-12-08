@@ -1,5 +1,11 @@
 # Software Factory AI Playbook
 
+## Start with a customer workflow
+
+Use the [client delivery playbook](docs/client-delivery.md) to take an SME or enterprise from workflow discovery through a bounded pilot, an ROI decision and operational handover. The [worked engagement](docs/client-case.md) follows a service director's routing request through operator interviews, baseline measurement and a sponsor decision. Its business figures are illustrative.
+
+Choose a role and its permissions in the [agent catalog](docs/agent-catalog.md), then use the [engagement brief](templates/engagement.md) to agree on the work, acceptance evidence and owner. The technical demos below supply working examples for those conversations.
+
 **[Trace a lost acknowledgement](https://manishklach.github.io/Software-Factory-AI-Playbook/conformance.html)** · Follow the same approved change through two adapters. SQLite can recover its receipt by operation key. The legacy target commits the change and loses the reply. With no lookup or deduplication, the coordinator stops for reconciliation. Restart and retry show one dispatch and one observed effect.
 
 Run `python conformance.py` to check the bundled adapters, or plug a sandbox driver into the versioned JSON contract. The suite covers independent approval, grant, expiry, source and target changes, repeat delivery and uncertain outcomes. [Driver protocol and reproduction](docs/conformance.md) · [Test vectors](conformance-v1.json)
